@@ -160,21 +160,11 @@ h2.s{font-size:28px;color:var(--g2);margin:22px 0 10px}
 .kpi b{font-family:"Barlow Condensed";font-size:48px;line-height:1;color:var(--gold);display:block}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding:16px 0 30px}
 </style>
-<footer><div class="wrap">Entries are visible to everyone who has the link and access code. The official record stays in Fire Engineering and the Driver Training Package. Pump drill answers are not shown here; the CO checks them against the posted SFR Pump Pressure Sheet.</div></footer>
+<footer><div class="wrap">Entries save to the Training Division tracker sheet and are visible to everyone with the link and access code. The official record stays in Fire Engineering and the Driver Training Package. Pump drill answers are not shown here; the CO checks them against the posted SFR Pump Pressure Sheet.</div></footer>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-/* ===== STEP 5: paste your Firebase web app config here ===== */
-const FIREBASE_CONFIG = {
-  apiKey: "PASTE_HERE",
-  authDomain: "PASTE_HERE",
-  projectId: "PASTE_HERE",
-  storageBucket: "PASTE_HERE",
-  messagingSenderId: "PASTE_HERE",
-  appId: "PASTE_HERE"
-};
+/* ===== Paste your Google Apps Script web app URL (ends in /exec) between the quotes ===== */
+const SHEET_API = "PASTE_WEB_APP_URL_HERE";
 </script>
 <script>
 {
@@ -326,13 +316,14 @@ function status(c){const L=itemsFor(c);const by={};for(let k=1;k<=8;k++)by[k]={t
   return{by,overdue,next,all,done,L}}
 
 // ---------- db ----------
-let db=null,canWrite=true;const queue={};
+let db=null,canWrite=true;const queue={},pending={};let CODE='';
+async function apiSave(k,d){const r=await fetch(SHEET_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({code:CODE,key:k,data:d})});const j=await r.json();if(!j.ok)throw {code:j.error==='code'?'permission-denied':'unavailable'};}
 const note=t=>{document.getElementById('note').textContent=t||''};
 function save(cid,id,patch){
   if(!db){note('Saving is not available in this view. Open the link from the Training Division email to record entries.');return}
   if(!canWrite){note('You can view this book but not change it. Ask the Training Division for edit access.');return}
   const k=did(cid,id);const next={...(S[k]||{}),...patch,cid,item:id,at:Date.now()};S[k]=next;sync();
-  queue[k]=(queue[k]||Promise.resolve()).then(()=>db.doc('marks/'+k).set(next)).catch(e=>{
+  pending[k]=(pending[k]||0)+1;queue[k]=(queue[k]||Promise.resolve()).then(()=>apiSave(k,next)).finally(()=>{pending[k]--}).catch(e=>{
     if(e&&(e.code==='invalid_argument'||e.code==='permission-denied')){canWrite=false;note('You can view this book but not change it. Ask the Training Division for edit access.')}
     else if(e&&e.code==='quota_exceeded')note('The page has reached its storage limit. Tell the Training Division.');
     else note('An entry did not save. Check your connection and try again.')});
@@ -472,25 +463,23 @@ const tmr=setTimeout(()=>note('Saved entries could not be reached yet. Check you
   let code='';try{code=clean(localStorage.getItem('sfr-code'))}catch(e){}
   const q=new URLSearchParams(location.search).get('code');
   if(q){code=clean(q);try{localStorage.setItem('sfr-code',code)}catch(e){}history.replaceState(null,'',location.pathname+location.hash)}
-  if(!window.firebase||FIREBASE_CONFIG.apiKey==='PASTE_HERE'){clearTimeout(tmr);note('Setup not finished: the Firebase config has not been added yet.')}
+  let timer=null;
+  async function load(first){
+    try{const r=await fetch(SHEET_API+'?action=all&code='+encodeURIComponent(CODE));const j=await r.json();
+      if(!j.ok){clearTimeout(tmr);if(j.error==='code'){try{localStorage.removeItem('sfr-code')}catch(e){}A.style.display='flex';M.textContent=first?'That access code was not accepted.':''}else note('Saved entries could not be loaded. Reload the page to try again.');return false}
+      clearTimeout(tmr);if(first)note('');
+      for(const k in j.data){if(!pending[k])S[k]=j.data[k]}
+      sync();refresh();return true}
+    catch(e){clearTimeout(tmr);note('Could not reach the tracker sheet. Check your connection and reload.');return false}
+  }
+  async function start(c){CODE=c;db=true;canWrite=true;
+    if(await load(true)){A.style.display='none';if(!timer){timer=setInterval(()=>{if(!document.hidden)load(false)},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(false)})}}}
+  if(SHEET_API.indexOf('PASTE_')===0){clearTimeout(tmr);note('Setup not finished: the Google web app URL has not been added yet.')}
   else{
-    firebase.initializeApp(FIREBASE_CONFIG);
-    const auth=firebase.auth(),fs=firebase.firestore();
-    const start=c=>{
-      const col='tb_'+c;
-      db={doc:p=>fs.doc(p.replace(/^marks\//,col+'/')),collection:p=>fs.collection(p==='marks'?col:p)};
-      fs.collection(col).onSnapshot(s=>{
-        for(const ch of s.docChanges()){const d=ch.doc;if(ch.type==='removed')delete S[d.id];else S[d.id]=d.data()}
-        clearTimeout(tmr);sync();refresh()},
-       err=>{clearTimeout(tmr);note('Saved entries could not be loaded. Reload the page to try again.')});
-    };
     F.addEventListener('submit',e=>{e.preventDefault();const c=clean(document.getElementById('code').value);
       if(c.length<6){M.textContent='That code is too short. Check the Training Division email.';return}
-      try{localStorage.setItem('sfr-code',c)}catch(err){}
-      A.style.display='none';start(c)});
-    auth.signInAnonymously().then(()=>{
-      if(code.length>=6){start(code)}else{clearTimeout(tmr);A.style.display='flex'}
-    }).catch(()=>{clearTimeout(tmr);note('Could not connect to the tracker. Check your connection and reload.')});
+      try{localStorage.setItem('sfr-code',c)}catch(err){}M.textContent='';start(c)});
+    if(code.length>=6)start(code);else{clearTimeout(tmr);A.style.display='flex'}
   }
 }
 }
