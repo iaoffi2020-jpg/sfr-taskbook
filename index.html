@@ -189,7 +189,7 @@ h2.s{font-size:28px;color:var(--g2);margin:22px 0 10px}
 .kpi b{font-family:"Barlow Condensed";font-size:48px;line-height:1;color:var(--gold);display:block}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding:16px 0 30px}
 </style>
-<footer><div class="wrap">Entries save to the Training Division tracker sheet. Without a signal they are kept on this device and sent later. What you can see and change depends on your login. The official record stays in Fire Engineering and the Driver Training Package. Pump drill answers are not shown here; the CO checks them against the posted SFR Pump Pressure Sheet.</div></footer>
+<footer><div class="wrap">Entries save to the Training Division tracker sheet. Without a signal they are kept on this device and sent later. What you can see and change depends on your login. When a book is finished, its exported PDF is the task book record. Training is still entered in Fire Engineering. Pump drill answers are not shown here; the CO checks them against the posted SFR Pump Pressure Sheet.</div></footer>
 
 <script>
 /* ===== Paste your Google Apps Script web app URL (ends in /exec) between the quotes ===== */
@@ -362,17 +362,17 @@ s8:{o:'From a pressurized source, support a standpipe system through two hose li
  n:['Bleed the air from the supply line before opening the piston intake valve.','Ask the candidate for the intake pressure.','Charge the first line before connecting the second. Getting water to the FDC fast is critical.','Hold at least 20 PSI residual, and tell Command before going below it.'],
  c:[BA,'Water supply to the FDC not established within 6 minutes 30 seconds','Does not charge the first supply line to the FDC','Discharge pressure to the FDC off by more than 10 PSI','Does not tell Command before dropping below 20 PSI residual',BL]},
 s8a:{o:'Identify the SFR high-rise equipment, calculate the friction loss, make the connections and set the correct pressure for an attack line off a standpipe.',
- t:'The printed book gives no time limit.',
+ t:'No time limit is set.',
  s:[['Bring the equipment needed for all connections',15],['Inspect the standpipe connection before connecting',15],['Make the connections using all adapters',15],['Wait for the officer\u2019s order before charging the line, depending on conditions (smoke-filled hallway, clear hallway, stairwell)',15],['Communicate with the 2nd-due engine supplying the FDC to adjust pressure as needed',10],['Bring door chocks to prop hallway doors',10],['No significant kinks within 100 ft',15],['Questions, 1 point each: high-rise hose size and length, tip size, GPM, friction loss per 100 ft, pump pressure',5]],
  n:['Bleed the standpipe connection before connecting to it.','The attack line pressure must be within 10 PSI.'],
  c:['Does not flush the standpipe connection before connecting',P10,BL]},
 s9:{o:'Operate the foam proportioning equipment, connect the foam stream equipment and produce an effective foam stream with an in-line eductor.',
- t:'The printed book leaves the time limit blank.',
+ t:'No time limit is set.',
  s:[['Position the pumper and set the parking brake',10],['Engage the pump',10],['Place the wheel chock',10],['Identify the type of foam equipment being used',10],['Check that the nozzle and eductor are compatible','Critical'],['Adjust the throttle to the correct pump pressure for the foam equipment','Critical'],['Identify the correct foam concentration for the type of fire and set the eductor','Critical'],['Produce an effective foam stream',10],['Identify 3 methods of applying foam',15],['Question: maximum hose length from eductor to nozzle',5],['Question: the 4 ways foam works',10],['Demonstrate shutdown',10],['Identify the cleaning or flushing procedure, per the manufacturer',10]],
  n:['Uses F-500 concentrate or a suitable substitute, with a fog or foam nozzle as required.'],
  c:['Does not check that the eductor and nozzle are compatible','Does not establish enough pressure to produce a foam stream','Uses the wrong foam percentage for the scenario',BL]},
 s9a:{o:'Operate the onboard foam system and produce an effective foam stream.',
- t:'The printed book leaves the time limit blank.',
+ t:'No time limit is set.',
  s:[['Position the pumper and set the parking brake',10],['Engage the pump',10],['Place the wheel chock',10],['Identify the type of foam equipment being used',10],['Check that the nozzle and eductor are compatible','Critical'],['Adjust the throttle to the correct pump pressure for the foam equipment','Critical'],['Identify the correct foam concentration for the type of fire and set the percentage','Critical'],['Produce an effective foam stream',10],['Identify 3 methods of applying foam',15],['Question: maximum hose length from eductor to nozzle',5],['Question: the 4 ways foam works',10],['Demonstrate shutdown',10],['Identify the cleaning or flushing procedure, per the manufacturer',10]],
  n:['Uses F-500 concentrate or a suitable substitute, with a fog or foam nozzle as required.'],
  c:['Does not check that the eductor and nozzle are compatible','Does not establish enough pressure to produce a foam stream','Uses the wrong foam percentage for the scenario',BL]},
@@ -423,8 +423,8 @@ function scenHow(s){const h=HOW[s.id];if(!h)return'';
   <p><b>Time:</b> ${esc(h.t)}</p>${h.x?`<p class="warn"><b>Check with the Training Division before scoring.</b> ${esc(h.x)}</p>`:''}
   <h4>Steps${h.s[0].length>1?' and points':''}</h4><ol>${h.s.map(([t,p])=>`<li>${esc(t)}${p!=null?` <span class="pt">${esc(p)}</span>`:''}</li>`).join('')}</ol>
   ${h.n?`<h4>Evaluator notes</h4><ul>${li(h.n)}</ul>`:''}<h4>Critical fails</h4><ul class="crit">${li(h.c)}</ul>
-  <p class="src">Printed task book p. ${s.page}. Answers and pump pressures are in the printed book and the posted SFR Pump Pressure Sheet.</p></div></details>`}
-const courseHow=id=>COURSE[id]?`<details class="howto in2"><summary>How to do this</summary><div><p><b>${id==='5.1'?'Rules':'Layout'}:</b> ${esc(COURSE[id][0])}</p><p><b>${id==='5.1'?'Before you start':'Standard'}:</b> ${esc(COURSE[id][1])}</p><p class="src">Printed task book p. 7; Handbook Module 14.</p></div></details>`:'';
+  <p class="src">Evaluators: get the answers from the Training Division and the pump pressures from the posted SFR Pump Pressure Sheet.</p></div></details>`}
+const courseHow=id=>COURSE[id]?`<details class="howto in2"><summary>How to do this</summary><div><p><b>${id==='5.1'?'Rules':'Layout'}:</b> ${esc(COURSE[id][0])}</p><p><b>${id==='5.1'?'Before you start':'Standard'}:</b> ${esc(COURSE[id][1])}</p><p class="src">Handbook Module 14.</p></div></details>`:'';
 
 // ---------- item registry ----------
 function itemsFor(c){
@@ -588,7 +588,7 @@ function draw(){
   if(view==='overview'){app.innerHTML=ovHTML();return}
   const c=cur;
   app.innerHTML=`<section class="hero"><div><h2>${esc(c.name)}</h2><div class="meta">${c.shift} shift &middot; ${esc(c.co)} &middot; Final ${fmt(c.final)}</div>
-   <p class="tip">${ME&&ME.role==='candidate'?'You can enter your miles, Safe Driver Evaluations and pump drill answers. Your officers sign off everything else.':ME&&ME.role==='captain'&&c.shift!==ME.scope?'View only: this candidate is on another shift.':'Check items off as they are signed in the printed book. Each number is the support day the item must be done before.'}</p>${canExport(c)?'<button type="button" id="exportBtn">Export record (PDF)</button>':''}
+   <p class="tip">${ME&&ME.role==='candidate'?'You can enter your miles, Safe Driver Evaluations and pump drill answers. Your officers sign off everything else.':ME&&ME.role==='captain'&&c.shift!==ME.scope?'View only: this candidate is on another shift.':'Check off and initial each item here when the candidate demonstrates it. Each number is the support day the item must be done before.'}</p>${canExport(c)?'<button type="button" id="exportBtn">Export record (PDF)</button>':''}
    <div class="lockbar" id="lockBar" hidden><b>Locked.</b> ${esc(c.name)} is qualified, so this book is read-only.${ME&&ME.role==='td'?'<button type="button" id="reopenBtn">Reopen the book</button>':' The Training Division can reopen it.'}</div></div>
    <div class="next" id="nextBox"></div></section>
   <div class="tabs" role="tablist">${[['road','Roadmap'],['blocks','Blocks 1–13'],['scen','Scenario drills'],['hyd','Pump drills'],['track','Miles & evaluations'],['jpr','JPR practice'],['review','Reviews & package'],['td','TD sign-off']].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}</div>
@@ -628,9 +628,9 @@ function blocksHTML(c){return BLOCKS.map((b,bi)=>{const code=(bi===2&&c.shift===
    ${b[6].map(g=>`<div class="grp">${esc(g[0])}</div>`+g[1].map(([id,l])=>{const i=/^\d/.test(id)?'c'+id:id;const lab=(/^\d/.test(id)?id+'  ':'')+l;return chk(c.id,i,lab)+courseHow(id)}).join('')).join('')}
    ${b[7].length?`<p class="tip"><b>Scenario drills:</b> ${b[7].map(s=>`${esc(SBY[s].no)} ${esc(SBY[s].title)}`).join('; ')} &mdash; score them on the Scenario drills tab.</p>`:''}
    ${b[8]?`<p class="tip"><b>JPR / milestone:</b> ${esc(b[8])}</p>`:''}</div></details>`}).join('')}
-function scenHTML(c){return `<p class="tip" style="margin:0 0 12px">Evaluator fills in the blanks (line size, length, tip, GPM) before the run. Any critical fail is a failed run. Repeat until clean and inside the time limits. Tap <b>How to run it</b> for the steps, time limits and critical fails. Score on the printed sheet, on the page shown.</p>
+function scenHTML(c){return `<p class="tip" style="margin:0 0 12px">Evaluator fills in the blanks (line size, length, tip, GPM) before the run. Any critical fail is a failed run. Repeat until clean and inside the time limits. Tap <b>How to run it</b> for the steps, time limits and critical fails. Add up the points and enter the score here.</p>
  <div class="scroll"><table class="stack"><thead><tr><th></th><th>Scenario</th><th>Block</th><th>Attempt 1 date</th><th>Score</th><th>Attempt 2 date</th><th>Score</th><th>Passed</th></tr></thead><tbody>
- ${SCEN.map(s=>`<tr><td>${codeChip(s.code)}</td><td><b>${esc(s.no)}</b> ${esc(s.title)}<br><small style="color:var(--mute)">Book p. ${s.page}</small></td><td>${s.blk}</td>
+ ${SCEN.map(s=>`<tr><td>${codeChip(s.code)}</td><td><b>${esc(s.no)}</b> ${esc(s.title)}</td><td>${s.blk}</td>
   <td><input type="date" aria-label="Attempt 1 date" data-i="${s.id}" data-f="a1d"></td><td><input type="number" min="0" max="100" aria-label="Attempt 1 score" data-i="${s.id}" data-f="a1s"></td>
   <td><input type="date" aria-label="Attempt 2 date" data-i="${s.id}" data-f="a2d"></td><td><input type="number" min="0" max="100" aria-label="Attempt 2 score" data-i="${s.id}" data-f="a2s"></td>
   <td><input type="checkbox" aria-label="Passed cleanly" data-i="${s.id}" data-f="pass"></td></tr><tr class="how"><td colspan="8" data-l="">${scenHow(s)}</td></tr>`).join('')}</tbody></table></div>`}
