@@ -51,7 +51,10 @@ header{background:var(--g);color:#fff}
 .btab .cell.late{box-shadow:inset 0 0 0 3px var(--bad)}
 input:disabled,select:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
 .note{background:var(--gold);color:#111;font-size:14px;padding:6px 0}
-.note:empty{display:none}
+.note:has(#note:empty){display:none}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:8;box-shadow:0 -2px 10px #0003;padding-bottom:env(safe-area-inset-bottom)}#dock .note{padding:10px 0;font-size:15px;font-weight:600}body{padding-bottom:90px}
+#syncBar{background:#7a1f19;color:#fff;font-size:14px;padding:8px 0}#syncBar button{background:#fff;color:#7a1f19;border:0;border-radius:8px;min-height:36px;padding:0 12px;margin:4px 0 4px 6px;font-weight:700;cursor:pointer}
+.lockbar{border:2px solid var(--gold);border-radius:12px;padding:10px 14px;margin-top:12px}.lockbar button{display:block;margin-top:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-weight:700;cursor:pointer}
 </style>
 <header>
   <div class="wrap top">
@@ -69,8 +72,9 @@ input:disabled,select:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
       <select id="who" aria-label="Open a candidate's book"><option value="">Open a candidate&hellip;</option></select>
     </nav>
   </div>
-  <div class="note"><div class="wrap" id="note"></div></div>
 </header>
+<div id="dock"><div class="note" role="status"><div class="wrap" id="note"></div></div>
+<div id="syncBar" role="status" hidden><div class="wrap"></div></div></div>
 
 <style>
 #auth{position:fixed;inset:0;background:#0E4D2Cee;display:none;align-items:center;justify-content:center;padding:18px;z-index:9}
@@ -177,7 +181,7 @@ h2.s{font-size:28px;color:var(--g2);margin:22px 0 10px}
 .kpi b{font-family:"Barlow Condensed";font-size:48px;line-height:1;color:var(--gold);display:block}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding:16px 0 30px}
 </style>
-<footer><div class="wrap">Entries save to the Training Division tracker sheet. What you can see and change depends on your login. The official record stays in Fire Engineering and the Driver Training Package. Pump drill answers are not shown here; the CO checks them against the posted SFR Pump Pressure Sheet.</div></footer>
+<footer><div class="wrap">Entries save to the Training Division tracker sheet. Without a signal they are kept on this device and sent later. What you can see and change depends on your login. The official record stays in Fire Engineering and the Driver Training Package. Pump drill answers are not shown here; the CO checks them against the posted SFR Pump Pressure Sheet.</div></footer>
 
 <script>
 /* ===== Paste your Google Apps Script web app URL (ends in /exec) between the quotes ===== */
@@ -196,7 +200,7 @@ const fmt=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Da
 const CANDS=[
  ['porter','Porter','A','Engine 1','2027-03-22'],['zuniga','Zuniga','A','Engine 5','2027-03-22'],['warder','Warder','A','Ladder 2','2027-03-22'],['mcgee','McGee','A','Engine 3','2027-03-22'],
  ['hedrick','Hedrick','B','Engine 1','2027-03-24'],['rowe-j','Rowe, J','B','Ladder 1','2027-03-24'],['webber','Webber','B','Ladder 1','2027-03-24'],['ward','Ward','B','Engine 2','2027-03-24'],['rowland','Rowland','B','Ladder 2','2027-03-24'],['doyle','Doyle','B','Engine 3','2027-03-25'],
- ['patterson','Patterson','C','Ladder 1','2027-03-26'],['kahler','Kahler','C','Engine 4','2027-03-26'],['glick','Glick','C','Ladder 1','2027-03-26']
+ ['patterson','Patterson','C','Ladder 1','2027-03-26'],['kahler','Kahler','C','Engine 4','2027-03-26']
 ].map(([id,name,shift,co,final])=>({id,name,shift,co,final}));
 const CBY=Object.fromEntries(CANDS.map(c=>[c.id,c]));
 
@@ -216,8 +220,8 @@ const dayDate=(k,c)=>k===8?c.final:DAYS[k-1][c.shift];
 const BLOCKS=[
  [2,'Orientation & Inspection','Phase I · Apparatus Foundation','Module 2; Ch. 7 Sections 1, 2, 13; JPR DO 1',
   ['Learn the assigned apparatus: height, weight, length, width; compartments; inventory.','Walk the pre-response PM inspection with the preceptor.'],
-  ['Full inspection with the model checklist; enter defects in ERS and the station log book.','First district route drive with the preceptor.'],
-  [['Pre-response PM inspection',[['1.1','Explain and perform a pre-response PM inspection with documentation'],['1.2','Explain entering deficiencies in ERS and the Station Log Book'],['1.3','Explain the purpose of pre-response PM inspections'],['1.4','Explain the steps of the pre-response inspection'],['1.5','Explain safety precautions for PM inspections'],['1.6','Conduct a pre-response inspection']]],
+  ['Full inspection with the model checklist; enter defects in First Due RMS and the station log book.','First district route drive with the preceptor.'],
+  [['Pre-response PM inspection',[['1.1','Explain and perform a pre-response PM inspection with documentation'],['1.2','Explain entering deficiencies in First Due RMS and the Station Log Book'],['1.3','Explain the purpose of pre-response PM inspections'],['1.4','Explain the steps of the pre-response inspection'],['1.5','Explain safety precautions for PM inspections'],['1.6','Conduct a pre-response inspection']]],
    ['Vehicle inspection & driving preparation',[['2.1','Explain a complete inspection, routine maintenance scheduling and documentation'],['2.2','Identify major motor vehicle components'],['2.3','Explain features of a pre-response PM inspection'],['2.4','Explain routine maintenance'],['2.5','Explain safety checks and adjustments before driving'],['2.6','Demonstrate starting the apparatus'],['2.7','Explain precautions before moving the apparatus'],['2.8','Inspect the apparatus with the model checklist'],['2.9','Explain defect reporting for the assigned station'],['2.10','Identify vehicle height, weight, length and width']]],
    ['Apparatus inventory',[['13.1','Demonstrate knowledge of apparatus inventory']]]],[],'Practice JPR DO 1 (routine tests, inspection and servicing) with the CO as proctor.'],
  [2,'Operating & Backing','Phase I · Apparatus Foundation','Modules 1 and 3; Ch. 8 SC traffic laws; Ch. 7 Sections 3, 4',
@@ -336,33 +340,110 @@ function status(c){const L=itemsFor(c);const by={};for(let k=1;k<=8;k++)by[k]={t
   return{by,overdue,next,all,done,L}}
 
 // ---------- db ----------
-let db=null,canWrite=true;const queue={},pending={},unsaved=new Set();let CODE='';
-async function apiSave(k,d){const r=await fetch(SHEET_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({code:CODE,key:k,data:d})});const j=await r.json();if(!j.ok)throw {code:j.error==='code'?'permission-denied':j.error==='denied'?'denied':'unavailable'};}
-const note=t=>{document.getElementById('note').textContent=t||''};
-let ME=null,reload=()=>{};
+// V = last copy from the tracker sheet. O = entries made here that the sheet has not confirmed yet; each is also
+// kept in this device's storage until it is sent. S = what the page shows: V with O laid over it.
+let db=null,canWrite=true,CODE='';
+const V={},O={},postedAt={};let offline=false,stale=true,lastSync=0,busy=null,flushT=null,storeOk=true;
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const oKey=k=>'sfr-o|'+CODE+'|'+k,cKey=()=>'sfr-cache|'+CODE;
+async function api(url,opt){const a=new AbortController(),t=setTimeout(()=>a.abort(),25000);try{const r=await fetch(url,{...opt,signal:a.signal});return await r.json()}finally{clearTimeout(t)}}
+async function apiSave(k,d){const j=await api(SHEET_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({code:CODE,key:k,data:d})});if(!j.ok)throw {code:j.error==='code'?'permission-denied':j.error==='denied'?'denied':'unavailable'};V[k]=d;postedAt[k]=Date.now()}
+let noteT=null;const note=(t,stay)=>{document.getElementById('note').textContent=t||'';clearTimeout(noteT);if(t&&!stay)noteT=setTimeout(()=>note(''),12000)};
+let ME=null,reload=async()=>false;
 const CAND_F=[[/^tour\d+$/,['dm','nm']],[/^sde\d+$/,['date','type','ev','st2','st4']],[/^dr\d+$/,['ans','ans2']]];
-function can(cid,item,f){if(!ME)return false;const r=ME.role;if(r==='td')return true;
+const locked=cid=>!!get(cid,'td_qual').done,sheetLocked=cid=>!!(V[did(cid,'td_qual')]||{}).done;
+function can(cid,item,f){if(!ME||locked(cid))return false;const r=ME.role;if(r==='td')return true;
   if(r==='captain')return !!CBY[cid]&&CBY[cid].shift===ME.scope&&item.indexOf('td_')!==0;
   if(r==='candidate'){if(cid!==ME.scope)return false;const m=CAND_F.find(x=>x[0].test(item));return !!m&&m[1].includes(f)}
   return false}
-function save(cid,id,patch){
+const cidOf=k=>k.slice(0,k.indexOf('__')),waiting=cid=>Object.keys(O).filter(k=>!cid||cidOf(k)===cid);
+function show(k){const o=O[k];if(!o){if(V[k])S[k]=V[k];else delete S[k];return}
+  const d={...(V[k]||{}),cid:cidOf(k),item:k.slice(k.indexOf('__')+2)};for(const f in o.f)d[f]=o.f[f].v;S[k]=d}
+function keep(k){if(O[k]){if(!LS.set(oKey(k),JSON.stringify(O[k])))storeOk=false}else LS.del(oKey(k))}
+function save(cid,id,patch,wait){
   if(!db){note('Saving is not available in this view. Open the link from the Training Division email to record entries.');return}
   if(!canWrite){note('You can view this book but not change it. Ask the Training Division for edit access.');return}
-  if(!can(cid,id,Object.keys(patch)[0])){note('Your login can\u2019t change that item.');sync();return}
-  const k=did(cid,id);const next={...(S[k]||{}),...patch,cid,item:id,at:Date.now()};S[k]=next;sync();
-  pending[k]=(pending[k]||0)+1;queue[k]=(queue[k]||Promise.resolve()).then(()=>apiSave(k,next)).then(()=>{unsaved.delete(k)}).finally(()=>{pending[k]--}).catch(e=>{unsaved.add(k);
-    if(e&&e.code==='denied'){unsaved.delete(k);note('Your login can\u2019t change that item. It was not saved.');delete S[k];reload()}
-    else if(e&&(e.code==='invalid_argument'||e.code==='permission-denied')){canWrite=false;note('You can view this book but not change it. Ask the Training Division for edit access.')}
-    else if(e&&e.code==='quota_exceeded')note('The page has reached its storage limit. Tell the Training Division.');
-    else note('An entry did not save. Check your connection and try again.')});
-  refresh();
-}
+  if(!can(cid,id,Object.keys(patch)[0])){note(locked(cid)?'This book is locked. The Training Division can reopen it.':'Your login can\u2019t change that item.');sync();return}
+  const k=did(cid,id),o=O[k]=O[k]||{f:{}};
+  for(const f in patch)o.f[f]={v:patch[f],b:o.f[f]?o.f[f].b:(V[k]||{})[f]??null};
+  o.at=Date.now();keep(k);show(k);sync();refresh();bar();
+  clearTimeout(flushT);flushT=setTimeout(flush,wait||0)}
+// Send one entry. Only the fields changed here are laid over the sheet's copy, so other people's fields survive.
+async function send(k){const o=O[k],sent={},d={...(V[k]||{}),cid:cidOf(k),item:k.slice(k.indexOf('__')+2)};let skipped=0;
+  for(const f in o.f){const {v,b}=o.f[f],now=(V[k]||{})[f]??null;sent[f]=v;
+    if(now!==b&&now!==v&&V[k].at>o.at){skipped++;continue} // someone else changed this field later: keep theirs
+    d[f]=v}
+  d.at=Date.now();
+  if(skipped<Object.keys(o.f).length)await apiSave(k,d);
+  if(O[k]){for(const f in sent)if(O[k].f[f]&&O[k].f[f].v===sent[f])delete O[k].f[f];
+    if(!Object.keys(O[k].f).length)delete O[k];else for(const f in O[k].f)O[k].f[f].b=(V[k]||{})[f]??null;keep(k)}
+  show(k);return skipped}
+function flush(){return busy||(busy=(async()=>{await null;let skipped=0;
+  try{
+    for(;;){
+      if(!db||!canWrite||!waiting().length)break;
+      if(stale&&!await reload())break;
+      const ks=waiting().filter(k=>!sheetLocked(cidOf(k))).slice(0,4);if(!ks.length)break;
+      let stop=false;
+      await Promise.all(ks.map(async k=>{try{const n=await send(k);skipped+=n}catch(e){
+        if(e&&e.code==='denied'){delete O[k];keep(k);show(k);note('Your login can\u2019t change that item. It was not saved.')}
+        else if(e&&e.code==='permission-denied'){canWrite=false;stop=true;note('This login code was not accepted, so entries are not being sent. Ask the Training Division.',true)}
+        else{stop=true;stale=true;offline=true}}}));
+      bar();if(stop)break}
+  }finally{busy=null;bar();sync();refresh()}
+  if(skipped)sync(true),note(`${skipped} older entr${skipped>1?'ies were':'y was'} not sent because someone changed the same item later. The later entry is shown.`)})())}
+function bar(){const el=document.getElementById('syncBar');if(!el)return;
+  const w=waiting(),held=w.filter(k=>sheetLocked(cidOf(k))),n=w.length-held.length,e=c=>c===1?'1 entry':c+' entries';let h='';
+  if(offline){h=n?`<b>No connection.</b> ${e(n)} saved on this device. ${n===1?'It sends':'They send'} when this page is open with a signal.`
+      :'<b>No connection.</b> You can keep working. New entries are saved on this device until they can be sent.';
+    if(lastSync)h+=` Last updated ${esc(new Date(lastSync).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}.`;
+    h+=' <button type="button" data-sync="now">Try now</button>'}
+  if(held.length){const who=[...new Set(held.map(cidOf))].map(i=>CBY[i]?CBY[i].name:i).join('; ');
+    h+=`${h?'<br>':''}<b>${e(held.length)} not sent:</b> ${esc(who)} is locked. The Training Division can reopen the book, and then ${held.length===1?'it':'they'} will send. <button type="button" data-sync="drop">Discard</button>`}
+  if(!storeOk&&w.length)h+=`${h?'<br>':''}<b>This browser is not letting the page store entries.</b> Do not close it until they have sent.`;
+  if(el.dataset.h!==h){el.dataset.h=h;el.firstElementChild.innerHTML=h;el.hidden=!h}}
+document.getElementById('syncBar').addEventListener('click',e=>{const b=e.target.closest('[data-sync]');if(!b)return;
+  if(b.dataset.sync==='now'){b.disabled=true;b.textContent='Trying\u2026';tick().then(()=>{document.getElementById('syncBar').dataset.h='';bar()})}
+  else if(confirm('Discard the entries that were not sent? This cannot be undone.')){for(const k of waiting())if(sheetLocked(cidOf(k))){delete O[k];keep(k);show(k)}bar();sync();refresh()}});
+const tick=async()=>{await reload();await flush()};
+addEventListener('beforeunload',e=>{if(!storeOk&&waiting().length)e.preventDefault()});
+
+// ---------- lock ----------
+// Qualifying a candidate locks the book. Both steps need a connection, so they are never made on an out-of-date copy.
+const stamp=()=>new Date().toLocaleString('en-US',{year:'numeric',month:'2-digit',day:'2-digit',hour:'numeric',minute:'2-digit'});
+async function freshBook(c){await flush();
+  if(!await reload()||waiting(c.id).length)throw 'This needs a connection, and every entry in this book has to be sent first. Try again when you have signal.'}
+async function setQual(c,done,line){const k=did(c.id,'td_qual'),v=V[k]||{};
+  const d={...v,done,cid:c.id,item:'td_qual',at:Date.now()};if(done&&!d.date)d.date=ymd(new Date());
+  if(line)d.notes=(v.notes?v.notes.replace(/\s+$/,'')+'\n':'')+line;
+  try{await apiSave(k,d)}catch(e){throw 'That did not reach the tracker sheet. Check your connection and try again.'}
+  show(k)}
+async function lockBook(c,el){el.disabled=true;
+  try{if(!can(c.id,'td_qual','done'))throw 'Your login can\u2019t change that item.';
+    if(!get(c.id,'td_qual').init)throw 'Enter your initials first, then check Qualified. That locks the book.';
+    note('Checking for the latest entries\u2026');await freshBook(c);
+    if(!locked(c.id)){const n=status(c).L.filter(i=>i.id!=='td_qual'&&!isDone(c,i)).length;
+      if(!confirm((n?`${n} item${n>1?'s are':' is'} still open in this book, so its record will export as INCOMPLETE.\n\n`:'')+`Qualify ${c.name} and lock the book? Nobody can change it unless the Training Division reopens it.`)){note('');return}
+      await setQual(c,true,/^Reopened /m.test((V[did(c.id,'td_qual')]||{}).notes||'')?`Locked again ${stamp()} by ${ME.name}`:'')}
+    note(`${c.name} is qualified and the book is locked. Export the record now.`)}
+  catch(e){note(typeof e==='string'?e:'That did not work. Reload the page and try again.')}
+  finally{el.disabled=false;el.checked=locked(c.id);sync();refresh();bar()}}
+async function reopenBook(c,b){if(!ME||ME.role!=='td')return;
+  const why=prompt(`Why are you reopening ${c.name}\u2019s book? The reason goes in the record. The candidate shows as not qualified until you lock it again.`);
+  if(why===null)return;if(!why.trim()){note('Not reopened: enter a reason.');return}
+  b.disabled=true;
+  try{if(!await reload())throw 'Reopening needs a connection. Try again when you have signal.';
+    if(locked(c.id))await setQual(c,false,`Reopened ${stamp()} by ${ME.name}: ${why.trim()}`);
+    note(`${c.name}\u2019s book is open. Check Qualified again when the correction is done, then export a new record.`);flush()}
+  catch(e){note(typeof e==='string'?e:'That did not work. Reload the page and try again.')}
+  finally{b.disabled=false;sync();refresh();bar()}}
 
 // ---------- routing ----------
 let view='overview',cur=null,tab='road';
 function route(){let h=location.hash.slice(1);
   if(ME&&ME.role==='board')h='board';
   if(ME&&ME.role==='candidate'&&h!=='c-'+ME.scope){h='c-'+ME.scope;try{history.replaceState(null,'','#'+h)}catch(e){}}
+  if(ME&&ME.role==='candidate'&&!CBY[ME.scope]){view='gone';cur=null;app.innerHTML='<p>This login has no task book in the program. Contact the Training Division.</p>';return}
   if(h==='board'&&ME&&ME.role!=='candidate'){view='board';cur=null}
   else if(h.startsWith('c-')&&CBY[h.slice(2)]){view='cand';cur=CBY[h.slice(2)];try{localStorage.setItem('sfr-last',cur.id)}catch(e){}}
   else{view='overview';cur=null}
@@ -379,11 +460,13 @@ addEventListener('hashchange',route);
 const app=document.getElementById('app');
 const codeChip=k=>`<span class="code c${k}" title="${esc(DAYS[k-1].name)}">${k}</span>`;
 function draw(){
+  if(view==='gone')return;
   if(view==='board'){app.innerHTML=boardHTML();return}
   if(view==='overview'){app.innerHTML=ovHTML();return}
   const c=cur;
   app.innerHTML=`<section class="hero"><div><h2>${esc(c.name)}</h2><div class="meta">${c.shift} shift &middot; ${esc(c.co)} &middot; Final ${fmt(c.final)}</div>
-   <p class="tip">${ME&&ME.role==='candidate'?'You can enter your miles, Safe Driver Evaluations and pump drill answers. Your officers sign off everything else.':ME&&ME.role==='captain'&&c.shift!==ME.scope?'View only: this candidate is on another shift.':'Check items off as they are signed in the printed book. Each number is the support day the item must be done before.'}</p>${canExport(c)?'<button type="button" id="exportBtn">Export record (PDF)</button>':''}</div>
+   <p class="tip">${ME&&ME.role==='candidate'?'You can enter your miles, Safe Driver Evaluations and pump drill answers. Your officers sign off everything else.':ME&&ME.role==='captain'&&c.shift!==ME.scope?'View only: this candidate is on another shift.':'Check items off as they are signed in the printed book. Each number is the support day the item must be done before.'}</p>${canExport(c)?'<button type="button" id="exportBtn">Export record (PDF)</button>':''}
+   <div class="lockbar" id="lockBar" hidden><b>Locked.</b> ${esc(c.name)} is qualified, so this book is read-only.${ME&&ME.role==='td'?'<button type="button" id="reopenBtn">Reopen the book</button>':' The Training Division can reopen it.'}</div></div>
    <div class="next" id="nextBox"></div></section>
   <div class="tabs" role="tablist">${[['road','Roadmap'],['blocks','Blocks 1–13'],['scen','Scenario drills'],['hyd','Pump drills'],['track','Miles & evaluations'],['jpr','JPR practice'],['review','Reviews & package'],['td','TD sign-off']].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}</div>
   <div id="pane"></div>`;
@@ -398,7 +481,7 @@ function ovHTML(){
   const behind=st.filter(([,s])=>s.overdue>0).length;
   const avg=Math.round(st.reduce((a,[,s])=>a+s.done/s.all,0)/st.length*100);
   const nx=DAYS.find(d=>['A','B','C'].some(s=>d[s]>=TODAY));
-  return `<section class="kpi"><div><b>13</b>engine candidates</div><div><b id="kAvg">${avg}%</b>average book complete</div><div><b id="kBeh">${behind}</b>behind a passed support day</div><div><b>${nx?codeChip(nx.k):'—'}</b>${nx?esc(nx.name):'Program complete'}</div></section>
+  return `<section class="kpi"><div><b>${CANDS.length}</b>engine candidates</div><div><b id="kAvg">${avg}%</b>average book complete</div><div><b id="kBeh">${behind}</b>behind a passed support day</div><div><b>${nx?codeChip(nx.k):'—'}</b>${nx?esc(nx.name):'Program complete'}</div></section>
   <div class="legend">${DAYS.map(d=>`<span>${codeChip(d.k)}${esc(d.name)}</span>`).join('')}</div>
   ${['A','B','C'].map(s=>`<section class="shift"><h2>${s} shift</h2><div class="cards">${st.filter(([c])=>c.shift===s).map(([c,x])=>`
    <a class="card" href="#c-${c.id}"><h3>${esc(c.name)}</h3><div class="meta">${esc(c.co)} &middot; Final ${fmt(c.final)}</div>
@@ -460,6 +543,7 @@ function tdHTML(c){return `<p class="tip" style="margin:0 0 12px">For Training D
   <td><input type="text" maxlength="4" placeholder="Init." aria-label="${esc(l)} evaluator initials" data-i="${id}" data-f="init"></td></tr>`).join('')}</tbody></table></div>
  <h2 class="s">Qualification</h2>
  ${chk(c.id,'td_qual','Qualified as Engine Third Driver — all three parts passed; Training Division signs off')}
+ <p class="tip">Enter your initials, then check the box. That locks the book. Only the Training Division login can reopen it.</p>
  <label style="display:block;margin-top:10px">Retest or remediation notes<textarea rows="3" data-i="td_qual" data-f="notes"></textarea></label>`}
 
 function boardHTML(){
@@ -477,17 +561,19 @@ function boardHTML(){
    </tbody></table></div></div>`}).join('')}</section>`}
 
 // ---------- sync values & computed parts ----------
-function sync(){if(!cur)return;
+function sync(all){if(!cur)return;
   for(const el of app.querySelectorAll('[data-i]')){
     const v=get(cur.id,el.dataset.i)[el.dataset.f];
     if(el.dataset.f==='done'){const r=el.closest('.row');r&&r.classList.toggle('done',!!v)}
     el.disabled=!can(cur.id,el.dataset.i,el.dataset.f);
-    if(el===document.activeElement)continue;
+    if(el===document.activeElement&&!all&&!el.disabled)continue;
     if(el.type==='checkbox')el.checked=!!v;else el.value=v??'';}}
 function refresh(){
+  if(view==='gone')return;
   if(view==='board'){app.innerHTML=boardHTML();return}
   if(view==='overview'){app.innerHTML=ovHTML();return}
   const c=cur,x=status(c);
+  const lb=document.getElementById('lockBar');if(lb)lb.hidden=!locked(c.id);
   const nb=document.getElementById('nextBox');
   if(nb){const k=x.next;const b=k?x.by[k]:null;
     nb.innerHTML=k?`<small>${x.overdue?`<span class="chip bad">${x.overdue} item${x.overdue>1?'s':''} overdue from earlier support days</span><br>`:''}Next up</small><b>${codeChip(k)} ${esc(DAYS[k-1].name)}</b>${fmt(b.date)} &middot; ${b.d} of ${b.t} items ready<div class="bar"><i style="width:${b.t?Math.round(b.d/b.t*100):0}%"></i></div><small>Whole book: ${x.done} of ${x.all} items</small>`:`<b>Program complete</b>${x.done} of ${x.all} items`}
@@ -499,17 +585,18 @@ function refresh(){
 }
 
 // ---------- events ----------
-const timers={};
 function onField(el,final){const id=el.dataset.i,f=el.dataset.f;if(!cur||!id)return;
+  if(id==='td_qual'&&f==='done')return lockBook(cur,el);
   let v=el.type==='checkbox'?el.checked:el.value;if(f==='init'&&typeof v==='string')v=v.toUpperCase();
   const patch={[f]:v};if(f==='done'&&v&&!get(cur.id,id).date)patch.date=TODAY;
   if(f==='pass'&&v&&!get(cur.id,id).a1d)patch.a1d=TODAY;
   if(f==='res'){patch.done=v==='Pass';if(v&&!get(cur.id,id).date)patch.date=TODAY}
-  const k=id+f;clearTimeout(timers[k]);
-  if(final)save(cur.id,id,patch);else timers[k]=setTimeout(()=>save(cur.id,id,patch),700)}
+  if(final&&get(cur.id,id)[f]===v)return flush();
+  save(cur.id,id,patch,final?0:700)}
 app.addEventListener('change',e=>{if(e.target.dataset.i)onField(e.target,true)});
 app.addEventListener('input',e=>{const t=e.target;if(t.dataset.i&&(t.type==='text'||t.type==='number'||t.tagName==='TEXTAREA'))onField(t,false)});
 app.addEventListener('click',e=>{const xb=e.target.closest('#exportBtn');if(xb){if(cur)exportRecord(cur,xb);return}
+  const rb=e.target.closest('#reopenBtn');if(rb){if(cur)reopenBook(cur,rb);return}
   const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;for(const b of app.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b===tb);drawPane();return}
   const go=e.target.closest('[data-go]');if(go){e.preventDefault();tab=go.dataset.go;draw();scrollTo({top:0})}});
 app.addEventListener('keydown',e=>{const tb=e.target.closest('[data-tab]');if(!tb||!['ArrowRight','ArrowLeft'].includes(e.key))return;const all=[...app.querySelectorAll('[data-tab]')];const n=all[(all.indexOf(tb)+(e.key==='ArrowRight'?1:all.length-1))%all.length];n.focus();n.click()});
@@ -521,10 +608,9 @@ function loadPdf(){if(!pdfLib)pdfLib=new Promise((ok,no)=>{const s=document.crea
 async function exportRecord(c,btn){
   const old=btn.textContent;btn.disabled=true;btn.textContent='Building the record\u2026';
   try{
-    // The record must match the tracker sheet: finish saves, retry failed ones, then pull the latest copy.
-    await Promise.all(Object.values(queue));
-    for(const k of [...unsaved].filter(k=>k.startsWith(c.id+'__'))){
-      try{await apiSave(k,S[k]);unsaved.delete(k)}catch(e){throw {msg:'Not exported: an entry in this book has not saved to the tracker sheet. Check your connection and try again.'}}}
+    // The record must match the tracker sheet: send anything waiting, then pull the latest copy.
+    await flush();
+    if(waiting(c.id).length)throw {msg:'Not exported: an entry in this book has not reached the tracker sheet yet. Try again when you have signal.'};
     if(!await reload())throw {msg:'Not exported: the latest entries could not be loaded from the tracker sheet. Check your connection and try again.'};
     await loadPdf();
     const r=buildPdf(c);r.doc.save(r.name);
@@ -618,6 +704,7 @@ function buildPdf(c){
   return{doc,open:open.length,name:`${nm}_Engine-Third-Driver_${ok?'':'INCOMPLETE_'}${ok&&q.date||ymd(now)}.pdf`}}
 
 // ---------- start ----------
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(!location.hash){let last=null;try{last=localStorage.getItem('sfr-last')}catch(e){}history.replaceState(null,'',last&&CBY[last]?'#c-'+last:'#overview')}
 route();
 const tmr=setTimeout(()=>note('Saved entries could not be reached yet. Check your connection.'),10000);
@@ -635,19 +722,37 @@ const tmr=setTimeout(()=>note('Saved entries could not be reached yet. Check you
     document.getElementById('navBoard').hidden=!(ME.role==='td'||ME.role==='captain');
     route()}
   reload=()=>load(false);
-  document.getElementById('signout').addEventListener('click',()=>{try{localStorage.removeItem('sfr-code');localStorage.removeItem('sfr-last')}catch(e){}location.href=location.pathname});
-  async function load(first){
-    try{const r=await fetch(SHEET_API+'?action=all&code='+encodeURIComponent(CODE)+'&t='+Date.now(),{cache:'no-store'});const j=await r.json();
-      if(!j.ok){clearTimeout(tmr);if(j.error==='code'){try{localStorage.removeItem('sfr-code')}catch(e){}A.style.display='flex';M.textContent=first?'That login code was not accepted.':''}else note('Saved entries could not be loaded. Reload the page to try again.');return false}
-      clearTimeout(tmr);if(first)note('');
-      if(j.me&&(!ME||first)){ME=j.me;applyMe()}
-      for(const k in j.data){const loc=S[k];if(pending[k])continue;if(loc&&loc.at&&j.data[k].at&&loc.at>j.data[k].at)continue;S[k]=j.data[k]}
-      sync();refresh();return true}
-    catch(e){clearTimeout(tmr);note('Could not reach the tracker sheet. Check your connection and reload.');return false}
+  document.getElementById('signout').addEventListener('click',async()=>{await flush();const n=waiting().length;
+    if(n&&!confirm(`${n} entr${n>1?'ies have':'y has'} not been sent. ${n>1?'They stay':'It stays'} on this device and will send only when this same login code is used here again. Sign out anyway?`))return;
+    LS.del(cKey());LS.del('sfr-code');LS.del('sfr-last');location.href=location.pathname});
+  async function load(first){const t0=Date.now();
+    try{const j=await api(SHEET_API+'?action=all&code='+encodeURIComponent(CODE)+'&t='+t0,{cache:'no-store'});
+      if(!j.ok){clearTimeout(tmr);if(j.error==='code'){canWrite=false;LS.del('sfr-code');LS.del(cKey());A.style.display='flex';M.textContent=(first?'That login code was not accepted.':'')+(waiting().length?' Unsent entries are still on this device under that code. Tell the Training Division.':'')}else{offline=true;stale=true;bar()}return false}
+      clearTimeout(tmr);if(first)note('');offline=false;stale=false;lastSync=t0;
+      for(const k in j.data)if(!(postedAt[k]>=t0))V[k]=j.data[k];
+      for(const k of new Set([...Object.keys(V),...Object.keys(O)]))show(k);
+      if(j.me&&JSON.stringify(j.me)!==JSON.stringify(ME)){ME=j.me;applyMe()}
+      LS.set(cKey(),JSON.stringify({me:ME,data:V,t:t0}));
+      bar();sync();refresh();return true}
+    catch(e){clearTimeout(tmr);offline=true;stale=true;bar();return false}
   }
-  async function start(c){CODE=c;db=true;canWrite=true;
-    if(await load(true)){A.style.display='none';if(!timer){timer=setInterval(()=>{if(!document.hidden)load(false)},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(false)})}}}
-  if(SHEET_API.indexOf('PASTE_')===0){clearTimeout(tmr);note('Setup not finished: the Google web app URL has not been added yet.')}
+  // Entries and the last copy of the books kept on this device for this login.
+  function restore(){for(const o of [V,O,S])for(const k in o)delete o[k];
+    try{const p='sfr-o|'+CODE+'|';for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n.startsWith(p)){try{O[n.slice(p.length)]=JSON.parse(localStorage.getItem(n))}catch(e){}}}}catch(e){}
+    let c=null;try{c=JSON.parse(LS.get(cKey()))}catch(e){}
+    if(c&&c.me){Object.assign(V,c.data);ME=c.me;lastSync=c.t}
+    for(const k of new Set([...Object.keys(V),...Object.keys(O)]))show(k);
+    return !!(c&&c.me)}
+  async function start(c){CODE=c;db=true;canWrite=true;stale=true;ME=null;
+    const had=restore();if(had){A.style.display='none';applyMe()}
+    const ok=await load(true);
+    if(ok)A.style.display='none';
+    else if(!offline)return;
+    else if(!had){A.style.display='flex';M.textContent='No connection. You need a signal the first time you sign in on a device.';return}
+    flush();
+    if(!timer){timer=setInterval(()=>{if(!document.hidden&&db&&canWrite)tick()},30000);
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});addEventListener('online',tick)}}
+  if(SHEET_API.indexOf('PASTE_')===0){clearTimeout(tmr);note('Setup not finished: the Google web app URL has not been added yet.',true)}
   else{
     F.addEventListener('submit',e=>{e.preventDefault();const c=clean(document.getElementById('code').value);
       if(c.length<6){M.textContent='That code is too short. Check the Training Division email.';return}
