@@ -92,6 +92,7 @@ main{padding:22px 0 60px}
 @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
 .hero h2{font-size:clamp(32px,5vw,48px);color:var(--g2)}
 .hero .meta{color:var(--mute);margin-top:6px}
+#exportBtn{margin-top:12px;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--g);color:#fff;font-weight:700;cursor:pointer}#exportBtn:disabled{opacity:.6;cursor:wait}
 .next{background:var(--g);color:#fff;border-radius:14px;padding:18px}
 .next b{font-family:"Barlow Condensed";font-size:28px;display:block;line-height:1.1}
 .next .bar{background:#ffffff33;height:10px;border-radius:6px;margin:10px 0 6px;overflow:hidden}
@@ -335,7 +336,7 @@ function status(c){const L=itemsFor(c);const by={};for(let k=1;k<=8;k++)by[k]={t
   return{by,overdue,next,all,done,L}}
 
 // ---------- db ----------
-let db=null,canWrite=true;const queue={},pending={};let CODE='';
+let db=null,canWrite=true;const queue={},pending={},unsaved=new Set();let CODE='';
 async function apiSave(k,d){const r=await fetch(SHEET_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({code:CODE,key:k,data:d})});const j=await r.json();if(!j.ok)throw {code:j.error==='code'?'permission-denied':j.error==='denied'?'denied':'unavailable'};}
 const note=t=>{document.getElementById('note').textContent=t||''};
 let ME=null,reload=()=>{};
@@ -349,8 +350,8 @@ function save(cid,id,patch){
   if(!canWrite){note('You can view this book but not change it. Ask the Training Division for edit access.');return}
   if(!can(cid,id,Object.keys(patch)[0])){note('Your login can\u2019t change that item.');sync();return}
   const k=did(cid,id);const next={...(S[k]||{}),...patch,cid,item:id,at:Date.now()};S[k]=next;sync();
-  pending[k]=(pending[k]||0)+1;queue[k]=(queue[k]||Promise.resolve()).then(()=>apiSave(k,next)).finally(()=>{pending[k]--}).catch(e=>{
-    if(e&&e.code==='denied'){note('Your login can\u2019t change that item. It was not saved.');delete S[k];reload()}
+  pending[k]=(pending[k]||0)+1;queue[k]=(queue[k]||Promise.resolve()).then(()=>apiSave(k,next)).then(()=>{unsaved.delete(k)}).finally(()=>{pending[k]--}).catch(e=>{unsaved.add(k);
+    if(e&&e.code==='denied'){unsaved.delete(k);note('Your login can\u2019t change that item. It was not saved.');delete S[k];reload()}
     else if(e&&(e.code==='invalid_argument'||e.code==='permission-denied')){canWrite=false;note('You can view this book but not change it. Ask the Training Division for edit access.')}
     else if(e&&e.code==='quota_exceeded')note('The page has reached its storage limit. Tell the Training Division.');
     else note('An entry did not save. Check your connection and try again.')});
@@ -382,7 +383,7 @@ function draw(){
   if(view==='overview'){app.innerHTML=ovHTML();return}
   const c=cur;
   app.innerHTML=`<section class="hero"><div><h2>${esc(c.name)}</h2><div class="meta">${c.shift} shift &middot; ${esc(c.co)} &middot; Final ${fmt(c.final)}</div>
-   <p class="tip">${ME&&ME.role==='candidate'?'You can enter your miles, Safe Driver Evaluations and pump drill answers. Your officers sign off everything else.':ME&&ME.role==='captain'&&c.shift!==ME.scope?'View only: this candidate is on another shift.':'Check items off as they are signed in the printed book. Each number is the support day the item must be done before.'}</p></div>
+   <p class="tip">${ME&&ME.role==='candidate'?'You can enter your miles, Safe Driver Evaluations and pump drill answers. Your officers sign off everything else.':ME&&ME.role==='captain'&&c.shift!==ME.scope?'View only: this candidate is on another shift.':'Check items off as they are signed in the printed book. Each number is the support day the item must be done before.'}</p>${canExport(c)?'<button type="button" id="exportBtn">Export record (PDF)</button>':''}</div>
    <div class="next" id="nextBox"></div></section>
   <div class="tabs" role="tablist">${[['road','Roadmap'],['blocks','Blocks 1–13'],['scen','Scenario drills'],['hyd','Pump drills'],['track','Miles & evaluations'],['jpr','JPR practice'],['review','Reviews & package'],['td','TD sign-off']].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}</div>
   <div id="pane"></div>`;
@@ -508,9 +509,113 @@ function onField(el,final){const id=el.dataset.i,f=el.dataset.f;if(!cur||!id)ret
   if(final)save(cur.id,id,patch);else timers[k]=setTimeout(()=>save(cur.id,id,patch),700)}
 app.addEventListener('change',e=>{if(e.target.dataset.i)onField(e.target,true)});
 app.addEventListener('input',e=>{const t=e.target;if(t.dataset.i&&(t.type==='text'||t.type==='number'||t.tagName==='TEXTAREA'))onField(t,false)});
-app.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;for(const b of app.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b===tb);drawPane();return}
+app.addEventListener('click',e=>{const xb=e.target.closest('#exportBtn');if(xb){if(cur)exportRecord(cur,xb);return}
+  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;for(const b of app.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b===tb);drawPane();return}
   const go=e.target.closest('[data-go]');if(go){e.preventDefault();tab=go.dataset.go;draw();scrollTo({top:0})}});
 app.addEventListener('keydown',e=>{const tb=e.target.closest('[data-tab]');if(!tb||!['ArrowRight','ArrowLeft'].includes(e.key))return;const all=[...app.querySelectorAll('[data-tab]')];const n=all[(all.indexOf(tb)+(e.key==='ArrowRight'?1:all.length-1))%all.length];n.focus();n.click()});
+
+// ---------- export record (PDF) ----------
+const canExport=c=>!!ME&&(ME.role==='td'||(ME.role==='captain'&&ME.scope===c.shift));
+let pdfLib=null;
+function loadPdf(){if(!pdfLib)pdfLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='export-lib.js';s.onload=ok;s.onerror=()=>{pdfLib=null;s.remove();no({msg:'The export tool did not load. Check your connection. If it keeps happening, export-lib.js is missing from the site.'})};document.head.appendChild(s)});return pdfLib}
+async function exportRecord(c,btn){
+  const old=btn.textContent;btn.disabled=true;btn.textContent='Building the record\u2026';
+  try{
+    // The record must match the tracker sheet: finish saves, retry failed ones, then pull the latest copy.
+    await Promise.all(Object.values(queue));
+    for(const k of [...unsaved].filter(k=>k.startsWith(c.id+'__'))){
+      try{await apiSave(k,S[k]);unsaved.delete(k)}catch(e){throw {msg:'Not exported: an entry in this book has not saved to the tracker sheet. Check your connection and try again.'}}}
+    if(!await reload())throw {msg:'Not exported: the latest entries could not be loaded from the tracker sheet. Check your connection and try again.'};
+    await loadPdf();
+    const r=buildPdf(c);r.doc.save(r.name);
+    note(r.open?`Exported as INCOMPLETE: ${r.open} open item${r.open>1?'s':''}, listed in the record.`:'Completed record exported.');
+  }catch(e){console.error(e);note(e&&e.msg||'The record could not be built. Reload the page and try again.')}
+  btn.disabled=false;btn.textContent=old}
+function buildPdf(c){
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter',compress:true});
+  const W=612,H=792,M=40,G=[14,77,44],GOLD=[201,162,39],RED=[163,38,31],MUTE=[91,102,96];
+  // Built-in PDF fonts hold Western characters only; swap anything else so it can't print as garbage.
+  const tx=s=>String(s??'').replace(/[\u2010\u2011\u2212]/g,'-').replace(/[^\n\x20-\x7e\u00a0-\u00ff\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026]/g,'?');
+  const dt=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?`${m[2]}/${m[3]}/${m[1]}`:tx(s)};
+  const g=id=>get(c.id,id),yes=v=>v?'Yes':'',now=new Date(),x=status(c),T=totals(c.id),q=g('td_qual'),rec=g('corec');
+  const open=x.L.filter(i=>!isDone(c,i)).map(i=>[i.label,DAYS[i.code-1].name]);
+  if(/^Not yet/.test(rec.rec||''))open.push(['CO recommendation reads "Not yet ready"',DAYS[7].name]);
+  const gaps=[];
+  x.L.forEach(i=>{const r=g(i.id);if(!isDone(c,i))return;const m=[];
+    if(i.kind==='chk'||i.kind==='td'){if(!r.date)m.push('date');if(!r.init)m.push('initials')}
+    if(i.kind==='jpr'&&!r.init)m.push('CO initials');
+    if(i.kind==='rec'){if(!r.date)m.push('date');if(!r.by)m.push('company officer')}
+    if(m.length)gaps.push([i.label,m.join(' and ')])});
+  for(let t=1;t<=13;t++){const r=g('tour'+t);if((+r.dm||+r.nm)&&!r.init)gaps.push(['Driving miles, tour '+t,'CO initials'])}
+  const ok=!open.length,when=now.toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});
+  doc.setProperties({title:`Engine Third Driver Task Book - ${c.name}`,author:'SFR Training Division',subject:ok?'Completed record':'Incomplete record'});
+  let y=0;
+  const text=(s,X,Y,size=10,style='normal',col=[23,32,27],o)=>{doc.setFont('helvetica',style).setFontSize(size).setTextColor(...col);doc.text(tx(s),X,Y,o)};
+  const need=h=>{if(y+h>H-50){doc.addPage();y=62}};
+  const h1=s=>{need(90);text(s,M,y+14,15,'bold',G);doc.setDrawColor(...GOLD).setLineWidth(1.5).line(M,y+20,W-M,y+20);y+=30};
+  const h2=s=>{need(64);text(s,M,y+10,10.5,'bold',G);y+=16};
+  const p=(s,o={})=>{doc.setFont('helvetica','normal').setFontSize(o.size||9.5);const L=doc.splitTextToSize(tx(s),W-2*M);for(const l of L){need(13);text(l,M,y+9,o.size||9.5,'normal',o.col);y+=12.5}y+=6};
+  const table=(head,body,cols={},o={})=>{doc.autoTable({startY:y,head:head?[head.map(tx)]:undefined,body:body.map(r=>r.map(v=>typeof v==='object'&&v?{...v,content:tx(v.content)}:tx(v))),
+    margin:{left:M,right:M,top:62,bottom:50},theme:'grid',rowPageBreak:'avoid',
+    styles:{font:'helvetica',fontSize:o.size||8.5,cellPadding:3.5,textColor:[23,32,27],lineColor:[214,221,216],lineWidth:.5,overflow:'linebreak',valign:'middle'},
+    headStyles:{fillColor:G,textColor:255,fontStyle:'bold'},columnStyles:Object.fromEntries(Object.entries(cols).map(([k,w])=>[k,typeof w==='number'?{cellWidth:w}:w]))});
+    y=doc.lastAutoTable.finalY+14};
+  const B={fontStyle:'bold',fillColor:[238,243,239],cellWidth:110};
+
+  // Cover
+  doc.setFillColor(...G).rect(0,0,W,104,'F');doc.addImage(LOGO,'PNG',M,22,62,60);
+  text('Engine Third Driver Task Book',M+76,48,22,'bold',[255,255,255]);
+  text('Summerville Fire & Rescue \u00b7 Training Division \u00b7 Q1 2027 Driver/Operator Program',M+76,68,10,'normal',[207,227,214]);
+  y=122;
+  doc.setFillColor(...(ok?G:RED)).roundedRect(M,y,W-2*M,40,5,5,'F');
+  text(ok?'COMPLETE':'INCOMPLETE',M+14,y+26,18,'bold',[255,255,255]);
+  text(ok?`All ${x.all} items complete`:`${open.length} open item${open.length>1?'s':''} (listed after this page)`,W-M-14,y+25,11,'bold',[255,255,255],{align:'right'});
+  y+=54;
+  table(null,[['Candidate',c.name,'Shift',c.shift],['Company',c.co,'Final evaluation',dt(c.final)],['Items complete',`${x.done} of ${x.all}`,'Date qualified',q.done?dt(q.date)||'Date not entered':'Not qualified'],['Exported',when,'Exported by',ME.name]],{0:{...B,cellWidth:95},2:{...B,cellWidth:95}},{size:9.5});
+  h2('Final evaluation (Training Division)');
+  table(['Part','Date','Score','Result','Evaluator'],TD.map(([id,l])=>{const r=g(id);return[l,dt(r.date),r.score!=null&&r.score!==''?r.score+'%':'',r.res,r.init]}),{1:80,2:60,3:110,4:70});
+  if(q.notes){h2('Retest or remediation notes');p(q.notes)}
+  h2('Driving requirement');
+  table(['Day miles (50)','Night miles (25)','Safe Driver Evaluations (10)','Station 2 backing','Station 4 backing'],[[+T.dm.toFixed(1),+T.nm.toFixed(1),T.ev,T.s2?'Yes':'No',T.s4?'Yes':'No']]);
+  h2('Company Officer recommendation');
+  table(null,[['Recommendation',rec.rec||'Not recorded'],['Company officer',rec.by],['Date',dt(rec.date)],['Comments',rec.notes]],{0:B});
+  need(150);h2('Signatures');y+=22;
+  for(const s of ['Candidate','Company Officer','Training Division']){doc.setDrawColor(23,32,27).setLineWidth(.7);doc.line(M,y,M+230,y);doc.line(M+245,y,M+410,y);doc.line(M+425,y,W-M,y);
+    text(s+' signature',M,y+11,8,'normal',MUTE);text('Printed name',M+245,y+11,8,'normal',MUTE);text('Date',M+425,y+11,8,'normal',MUTE);y+=39}
+
+  doc.addPage();y=62;
+  if(!ok){h1(`Open items (${open.length})`);table(['Item','Due before'],open,{1:170})}
+  if(gaps.length){h1(`Signed items missing a date or initials (${gaps.length})`);p('These count as complete in the tracker, but the entry is missing the detail shown.');table(['Item','Missing'],gaps,{1:170})}
+
+  h1('Competency blocks');
+  BLOCKS.forEach((b,bi)=>{h2(`Block ${bi+1}: ${b[1]}`);y-=2;text(`${b[2]}  |  Handbook: ${b[3]}`,M,y+7,8,'normal',MUTE);y+=13;
+    const rows=[];b[6].forEach(gr=>{rows.push([{content:gr[0],colSpan:4,styles:{fontStyle:'bold',fillColor:[238,243,239]}}]);
+      gr[1].forEach(([id,l])=>{const n=/^\d/.test(id),r=g(n?'c'+id:id);rows.push([(n?id+'  ':'')+l,yes(r.done),dt(r.date),r.init])})});
+    table(['Competency','Complete','Date','Initials'],rows,{1:54,2:66,3:48})});
+  h1('Scenario drills');
+  table(['No.','Scenario','Attempt 1','Score','Attempt 2','Score','Passed'],SCEN.map(s=>{const r=g(s.id);return[s.no,s.title,dt(r.a1d),r.a1s,dt(r.a2d),r.a2s,yes(r.pass)]}),{0:46,2:62,3:38,4:62,5:38,6:44});
+  h1('Pump drills');
+  table(['No.','Evolution','PDP, attempt 1','PDP, attempt 2','CO checked'],DRILLS.map((d,i)=>{const r=g('dr'+(i+1));return[i+1,d,r.ans,r.ans2,yes(r.co)]}),{0:28,2:90,3:90,4:60});
+  h1('Driving miles by tour');
+  {let a=0,n=0;const R=[];for(let t=1;t<=13;t++){const r=g('tour'+t);a+=+r.dm||0;n+=+r.nm||0;R.push([t,r.dm,r.nm,(+r.dm||+r.nm)?`${+a.toFixed(1)} / ${+n.toFixed(1)}`:'',r.init])}
+   table(['Tour','Day miles','Night miles','Running day / night','CO initials'],R)}
+  h1('Safe Driver Behavior Evaluations');
+  table(['No.','Date','Response type','Evaluator','Station 2 backing','Station 4 backing'],Array.from({length:12},(_,i)=>{const r=g('sde'+(i+1));return[i+1,dt(r.date),r.type,r.ev,yes(r.st2),yes(r.st4)]}),{0:28});
+  h1('JPR practice');
+  table(['JPR','Skill','Practice 1','Practice 2','Full run','CO initials'],JPRS.map(([l],i)=>{const r=g('jpr'+(i+1));return['DO '+(i+1),l,dt(r.p1),dt(r.p2),dt(r.full),r.init]}),{0:40,2:64,3:64,4:64,5:54});
+  h1('Reviews and Driver Training Package');
+  const rv=L=>L.map(([id,l])=>{const r=g(id);return[l,yes(r.done),dt(r.date),r.init]}),RH=['Item','Complete','Date','Initials'],RC={1:54,2:66,3:48};
+  h2('Before starting');table(RH,rv(START),RC);
+  h2('Development reviews');table(RH,rv(CDP),RC);
+  h2('Driver Training Package');table(RH,rv(PKG),RC);
+  h2('Training Division qualification');table(RH,rv([['td_qual','Qualified as Engine Third Driver']]),RC);
+
+  const N=doc.getNumberOfPages();
+  for(let i=1;i<=N;i++){doc.setPage(i);
+    if(i>1){text(`${c.name}  |  Engine Third Driver Task Book`,M,34,9,'bold',G);text(ok?'COMPLETE':'INCOMPLETE',W-M,34,9,'bold',ok?G:RED,{align:'right'});doc.setDrawColor(214,221,216).setLineWidth(.7).line(M,42,W-M,42)}
+    text(`Exported ${when} by ${ME.name}`,M,H-26,8,'normal',MUTE);text(`Page ${i} of ${N}`,W-M,H-26,8,'normal',MUTE,{align:'right'})}
+  const nm=c.name.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return{doc,open:open.length,name:`${nm}_Engine-Third-Driver_${ok?'':'INCOMPLETE_'}${ok&&q.date||ymd(now)}.pdf`}}
 
 // ---------- start ----------
 if(!location.hash){let last=null;try{last=localStorage.getItem('sfr-last')}catch(e){}history.replaceState(null,'',last&&CBY[last]?'#c-'+last:'#overview')}
