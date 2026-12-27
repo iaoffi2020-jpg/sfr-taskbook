@@ -147,6 +147,13 @@ main{padding:22px 0 60px}
 input[type=checkbox]{width:26px;height:26px;accent-color:var(--g);cursor:pointer;margin:9px}
 input[type=text],input[type=date],input[type=number],select.f,textarea{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);font-size:16px}
 .ini input{text-transform:uppercase}
+.row:has(+.howto){border-bottom:0}
+.howto summary{cursor:pointer;color:var(--g2);font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.howto summary::-webkit-details-marker{display:none}.howto summary::before{content:'+';font-size:20px;line-height:1;width:14px}.howto[open] summary::before{content:'\2013'}
+.howto>div{background:var(--soft);border-radius:10px;padding:12px 14px;margin-bottom:10px;font-size:15px}.howto p{margin:0 0 8px}.howto h4{margin:12px 0 4px;font-size:15px;color:var(--g2)}
+.howto ol,.howto ul{margin:0;padding-left:22px}.howto li{padding:3px 0}.howto .pt{color:var(--mute);font-size:13px;font-weight:600;white-space:nowrap;margin-left:4px}.howto .crit li::marker{color:var(--bad)}
+.howto .warn{border:2px solid var(--gold);border-radius:8px;padding:8px 10px}.howto .src{font-size:13px;color:var(--mute);margin:12px 0 0}.howto.in2{margin-left:52px;border-bottom:1px solid var(--line)}
+@media(max-width:600px){.howto.in2{margin-left:0}}
 .tip{font-size:14px;color:var(--mute);margin:10px 0 0}
 </style>
 
@@ -155,13 +162,14 @@ table{border-collapse:collapse;width:100%}
 th{font-size:13px;text-align:left;color:#fff;background:var(--g);padding:8px;font-weight:600}
 td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:middle}
 td.n{font-weight:700;white-space:nowrap}
+tr.how td{padding-block:0}tr:has(+tr.how) td{border-bottom:0}
 .tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:16px}
 .tot div{background:var(--g);color:#fff;border-radius:12px;padding:12px 14px}
 .tot b{font-family:"Barlow Condensed";font-size:40px;line-height:1;color:var(--gold);display:block}
 .tot small{color:#cfe3d6}
 h2.s{font-size:28px;color:var(--g2);margin:22px 0 10px}
 .pass{font-weight:700}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;font-size:13px;color:var(--mute)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;font-size:13px;color:var(--mute)}.stack tr:has(+tr.how){border-bottom:0;padding-bottom:0}.stack tr.how{padding-top:0}.stack tr.how td{padding-inline-start:0}.stack tr.how td::before{content:none}}
 </style>
 
 <style>
@@ -302,6 +310,121 @@ const PKG=[['pkg_ch7','Competency checklist (Handbook Ch. 7) complete, dated and
 const TD=[['td_area','Area knowledge','33 questions, 70% minimum. Given on the practical day.'],['td_written','Written exam','Multiple choice, given by the Training Division.'],['td_prac','Practical','Competency course, road route and JPRs DO 1–14; 70% overall.']];
 const CHECKS=[[2,15,8,3],[4,30,15,6],[5,45,23,9],[6,50,25,10]];
 const TOURT=[[5,3,1],[10,5,2],[15,8,3],[20,10,4],[25,13,5],[30,15,6],[35,18,7],[40,20,8],[45,23,9],[50,25,10]];
+
+// ---------- directions (from the printed task book) ----------
+// Answers and pump pressures are left out on purpose: this page's code is public.
+// Each scenario: o outcome, t time limit, x time limit conflicts in the printed book, s steps [text, points], n evaluator notes, c critical fails.
+const BL='Any part of the operation done in an unsafe manner',BA='Does not bleed air from the piston intake before opening it',P10='Any discharge pressure off by 10 PSI or more';
+const HOW={
+s1:{o:'Forward lay 300 ft of 5" supply line. Flow a pre-connected attack line from the tank, then change over to the external source. Charge a backup line, then an exposure line, each at the correct pressure.',
+ t:'Steps 1–6 in 3 minutes. Take off 5 points for every 15 seconds over. 4 minutes 30 seconds is a critical fail.',
+ s:[['Position the apparatus for the scenario',2.5],['Engage the pump',5],['Set the wheel chock',2.5],['Be at the correct PDP on the initial attack line before the changeover',15],['Change over to the external water source with no spike over 50 PSI, up or down',15],['Observe intake pressure',15],['Set the pressure relief valve correctly',15],['No significant kinks within 100 ft of the apparatus',15],['Dress the hosebed for more attack lines as needed',15]],
+ n:['Bleed the air from the supply line before opening the piston intake valve.','After the changeover and before the backup line is charged, ask the candidate for the intake pressure.','Tank fill must be pulled and the onboard tank refilled.','Every attack and supply line must be within 10 PSI.'],
+ c:[BA,'Intake pressure spike of 50 PSI or more, up or down','Both handlines not flowing on an established water supply within 4 minutes 30 seconds','Does not pull tank fill to refill the onboard tank',P10,BL]},
+s2:{o:'From a pressurized source, relay water through one supply line at least 300 ft long to an attack pumper.',
+ t:'Steps 1–8 in 3 minutes. Take off 5 points for every 15 seconds over. 4 minutes 30 seconds is a critical fail.',
+ s:[['Position the pumper at the pressurized source (hydrant)',10],['Set the parking brake',10],['Engage the pump',10],['Place the wheel chock',10],['Establish water supply from the hydrant',10],['Connect the supply line to the piston intake valve',10],['Open the intake and observe intake pressure',10],['Connect the attack pumper supply line to the proper discharge',10],['Increase pressure as needed to hold the desired intake pressure at the attack pumper',10],['Shut down in reverse order',10]],
+ n:['Bleed the air from the supply line before opening the piston intake.','Provide the correct flow and pressure to the attack pumper.','The relay operator maintains 20 PSI residual.'],
+ c:[BA,'Goes past 4 minutes 30 seconds','Does not provide adequate pressure for the attack pumper','Does not hold at least 20 PSI on the intake gauge',BL]},
+s3:{o:'Forward lay at least 300 ft of 5" supply hose from the hydrant and supply the pre-piped master stream at 500 GPM or more.',
+ t:'Water flowing in 3 minutes. Take off 5 points for every 15 seconds over.',x:'The printed book gives two critical-fail times: 4:30 in the steps and 6:30 in the critical fails.',
+ s:[['Position the apparatus for the scenario',10],['Engage the pump',10],['Set the wheel chock',10],['Make the hydrant connection',10],['Connect to the piston intake valve',10],['Establish the correct discharge pressure (within 10 PSI)',10],['No significant kinks within 100 ft of the apparatus',10],['Maintain a safe residual pressure',10],['Question: GPM of a 1 3/8" tip',5],['Question: GPM of a 1 1/2" tip',5],['Question: GPM of a 1 3/4" tip',5],['Question: GPM of a 2" tip',5]],
+ n:['Bleed the air from the supply line before opening the piston intake valve.'],
+ c:['Seat belt not worn',BA,'Does not confirm the master stream crew is ready for water',P10,'Water not flowing inside the time limit',BL]},
+s3a:{o:'Lay at least 300 ft of 5" supply line, position for best effect and flow the deck gun. Command then orders a handline for fire attack or exposure protection.',
+ t:'Master stream flowing in 3 minutes.',x:'The printed book disagrees with itself: 3 minutes, a deduction that starts at 5 minutes, and critical fails at both 4:30 and 6:30.',
+ s:[['Position the apparatus and set the parking brake',10],['Engage the pump',10],['Set the wheel chock',10],['Make the hydrant connection',10],['Connect to the piston intake valve',10],['Establish the correct discharge pressure (within 10 PSI)',10],['Charge the exposure line at the correct discharge pressure',10],['Set the pressure relief valve correctly',10],['No significant kinks within 100 ft of the apparatus',10],['Maintain a safe residual pressure',10]],
+ n:['Bleed the air from the supply line before opening the piston intake valve.','Tell Command before dropping below 20 PSI residual.'],
+ c:[BA,'Does not confirm the master stream crew is ready for water',P10,'Water not flowing inside the time limit','Does not tell Command before dropping below 20 PSI',BL]},
+s4:{o:'Supply a portable master stream at 500 GPM or more, with at least 100 ft of 2.5" hose to each inlet. Work out the friction loss and set the correct PDP for the assigned tip and flow.',
+ t:'Steps 1–7 in 5 minutes. Take off 5 points for every 15 seconds over. 6 minutes 30 seconds is a critical fail.',
+ s:[['Position the apparatus for the scenario',2.5],['Engage the pump',5],['Set the wheel chock',2.5],['Connect to the piston intake valve',15],['Observe intake pressure',15],['Calculate friction loss in the supply lines to the master stream',15],['Calculate appliance loss for the master stream',15],['No significant kinks within 100 ft of the apparatus',15],['Dress the hosebed',15]],
+ n:['Bleed the air from the piston intake before opening it.','Ask the candidate for the intake pressure.','The master stream crew must be ready for water.','Hold at least 20 PSI residual, and tell Command before going below it.'],
+ c:[BA,'Does not confirm the master stream crew is ready for water',P10,'Water not flowing within 6 minutes 30 seconds','Does not tell Command before dropping below 20 PSI residual',BL]},
+s5:{o:'Reverse lay at least 300 ft of 2.5" supply hose from the portable monitor to a hydrant and flow 500 GPM or more.',
+ t:'Steps 1–6 in 5 minutes. Take off 5 points for every 15 seconds over. 6 minutes 30 seconds is a critical fail.',
+ s:[['Position the apparatus and set the parking brake',10],['Engage the pump',10],['Set the wheel chock',10],['Establish water supply from the hydrant',10],['Connect to the piston intake valve',10],['Establish the correct discharge pressure (within 10 PSI)',10],['No significant kinks within 100 ft of the apparatus',10],['Maintain a safe residual pressure',10],['Question: GPM of a 1 3/8" tip',5],['Question: GPM of a 1 1/2" tip',5],['Question: GPM of a 1 3/4" tip',5],['Question: GPM of a 2" tip',5]],
+ n:['Bleed the air from the piston intake before opening it.','Confirm the master stream is ready for water.'],
+ c:[BA,'Does not confirm the master stream crew is ready for water',P10,'Water not flowing within 6 minutes 30 seconds',BL]},
+s6:{o:'From a static source, supply a pre-connected attack line, a backup line of at least 1.88" and a pre-piped master stream, each at the correct discharge pressure.',
+ t:'All nozzles flowing within 5 minutes of establishing a draft. Take off 5 points for every 15 seconds over. 6 minutes 30 seconds is a critical fail.',
+ s:[['Position the apparatus for the scenario',2.5],['Engage the pump',5],['Place the wheel chock',2.5],['Check the intake hose gaskets',10],['Connect the intake hose sections and make them airtight',10],['Connect the strainer to the end of the intake hose',10],['Tie the guide rope to the strainer (if applicable)',15],['Check all connections, discharges and drains for tightness',15],['Set engine RPM (minimum 1,100)',15],['Operate the primer valve',15]],
+ n:['If the pump will not prime, the candidate troubleshoots and corrects it.','Open the proper discharge for the initial attack line and establish the correct pressure (within 10 PSI).','Ask: what is the last thing to be done before the operation is complete?'],
+ c:['Cannot get a draft and gives up without troubleshooting',P10,'Goes past 6 minutes 30 seconds to flow all nozzles','Does not answer the closing question correctly',BL]},
+s7:{o:'From a pressurized source, support a sprinkler system through two hose lines to the FDC.',
+ t:'Steps 1–6 in 3 minutes 30 seconds. Take off 5 points for every 15 seconds over.',x:'The printed book gives two critical-fail times: 4:30 in the steps and 5:00 in the critical fails.',
+ s:[['Position the apparatus, set the parking brake and engage the pump',10],['Place the wheel chock',10],['Open the intake and observe intake pressure',10],['Bring the Knox wrench for the FDC',10],['Remove the FDC caps, inspect for debris, damaged threads and gaskets, and connect one 2.5" supply line',10],['Connect the supply line to the appropriate discharge',10],['Connect a second 2.5" supply line to the remaining FDC inlet',10],['Connect that line to the correct discharge',10],['Charge the second supply line',10],['No significant kinks between the engine and the FDC',10]],
+ n:['Bleed the air from the supply line before opening the piston intake.','Both lines must be at the correct discharge pressure (within 10 PSI).'],
+ c:['Seat belt not worn',BA,'Does not charge the first supply line to the FDC',P10,'Water supply to the FDC not established inside the time limit',BL]},
+s8:{o:'From a pressurized source, support a standpipe system through two hose lines to the FDC.',
+ t:'Steps 1–6 in 5 minutes.',x:'The printed book disagrees with itself: 5 minutes, a deduction that starts at 3:30, and critical fails at both 6:30 and 5:00.',
+ s:[['Position the apparatus for the scenario',2.5],['Engage the pump',5],['Place the wheel chock',2.5],['Open the intake and observe intake pressure',15],['Bring the equipment needed to make the FDC connections',15],['Remove the FDC caps, inspect for debris, damaged threads and gaskets, and connect the first 2.5" line',15],['Connect a 2.5" line to the remaining FDC inlet and to the discharge',15],['No significant kinks within 100 ft of the apparatus',15],['Dress the hosebed for more attack lines as needed',15]],
+ n:['Bleed the air from the supply line before opening the piston intake valve.','Ask the candidate for the intake pressure.','Charge the first line before connecting the second. Getting water to the FDC fast is critical.','Hold at least 20 PSI residual, and tell Command before going below it.'],
+ c:[BA,'Water supply to the FDC not established inside the time limit','Does not charge the first supply line to the FDC','Discharge pressure to the FDC off by more than 10 PSI','Does not tell Command before dropping below 20 PSI residual',BL]},
+s8a:{o:'Identify the SFR high-rise equipment, calculate the friction loss, make the connections and set the correct pressure for an attack line off a standpipe.',
+ t:'The printed book gives no time limit.',
+ s:[['Bring the equipment needed for all connections',15],['Inspect the standpipe connection before connecting',15],['Make the connections using all adapters',15],['Wait for the officer\u2019s order before charging the line, depending on conditions (smoke-filled hallway, clear hallway, stairwell)',15],['Communicate with the 2nd-due engine supplying the FDC to adjust pressure as needed',10],['Bring door chocks to prop hallway doors',10],['No significant kinks within 100 ft',15],['Questions, 1 point each: high-rise hose size and length, tip size, GPM, friction loss per 100 ft, pump pressure',5]],
+ n:['Bleed the standpipe connection before connecting to it.','The attack line pressure must be within 10 PSI.'],
+ c:['Does not flush the standpipe connection before connecting',P10,BL]},
+s9:{o:'Operate the foam proportioning equipment, connect the foam stream equipment and produce an effective foam stream with an in-line eductor.',
+ t:'The printed book leaves the time limit blank.',
+ s:[['Position the pumper and set the parking brake',10],['Engage the pump',10],['Place the wheel chock',10],['Identify the type of foam equipment being used',10],['Check that the nozzle and eductor are compatible','Critical'],['Adjust the throttle to the correct pump pressure for the foam equipment','Critical'],['Identify the correct foam concentration for the type of fire and set the eductor','Critical'],['Produce an effective foam stream',10],['Identify 3 methods of applying foam',15],['Question: maximum hose length from eductor to nozzle',5],['Question: the 4 ways foam works',10],['Demonstrate shutdown',10],['Identify the cleaning or flushing procedure, per the manufacturer',10]],
+ n:['Uses F-500 concentrate or a suitable substitute, with a fog or foam nozzle as required.'],
+ c:['Does not check that the eductor and nozzle are compatible','Does not establish enough pressure to produce a foam stream','Uses the wrong foam percentage for the scenario',BL]},
+s9a:{o:'Operate the onboard foam system and produce an effective foam stream.',
+ t:'The printed book leaves the time limit blank.',x:'The points on the printed sheet add up to 95, not 100.',
+ s:[['Position the pumper and set the parking brake',10],['Engage the pump',10],['Place the wheel chock',10],['Identify the type of foam equipment being used',10],['Check that the nozzle and eductor are compatible','Critical'],['Adjust the throttle to the correct pump pressure for the foam equipment','Critical'],['Identify the correct foam concentration for the type of fire and set the percentage','Critical'],['Produce an effective foam stream',10],['Identify 3 methods of applying foam',15],['Questions: maximum hose length to the foam nozzle, and the 4 ways foam works',10],['Demonstrate shutdown',10],['Identify the cleaning or flushing procedure, per the manufacturer',10]],
+ n:['Uses F-500 concentrate or a suitable substitute, with a fog or foam nozzle as required.'],
+ c:['Does not check that the eductor and nozzle are compatible','Does not establish enough pressure to produce a foam stream','Uses the wrong foam percentage for the scenario',BL]},
+s13:{o:'From a pressurized source, supply an aerial through at least 300 ft of 5" line, using the Oasis valve to reach the GPM the evaluator sets.',
+ t:'Water to the aerial in 3 minutes; take off 5 points for every 15 seconds over, and 4 minutes 30 seconds is a critical fail. Hydrant support ready within 10 minutes total; 11 minutes 30 seconds is a critical fail.',
+ s:[['Position the pumper',2.5],['Engage the pump',5],['Place the wheel chock',2.5],['Use the Oasis valve to support the hydrant',15],['Observe intake pressure when opening supply to the pump',15],['Make the connections to the Oasis valve for hydrant support',15],['Use the 2.5" supply line for hydrant support before asking to drop below 20 PSI residual. If not, take off 5 points',15],['Adjust pressure to hold the desired pressure and flow at the aerial',15],['No significant kinks within 100 ft of the apparatus',15]],
+ n:['Bleed the air from the supply line before opening the piston intake.','Ask the candidate what the intake pressure was before the 5" line was charged.','20 PSI residual is the standard. The candidate must tell Command before dropping below it, and then watch the supply line, gauges and pump for cavitation.'],
+ c:[BA,'Goes past 4 minutes 30 seconds for the initial aerial supply','Goes past 11 minutes 30 seconds overall','Does not provide enough pressure for the aerial\u2019s GPM','Does not tell Command before dropping below 20 PSI on the intake','Does not watch for cavitation after dropping below 20 PSI residual',BL]},
+s13a:{o:'Lay at least 300 ft of 5" from the aerial and reverse lay to the water source. Supply an elevated master stream at 500 GPM or more, then a handline at least 200 ft long at 150 GPM or more. The engine waits 30 seconds after the aerial arrives before responding.',
+ t:'Supply to the aerial in 5 minutes. Take off 5 points for every 15 seconds over. 6 minutes 30 seconds is a critical fail.',
+ s:[['Position the apparatus and set the parking brake',10],['Engage the pump',10],['Place the wheel chock',10],['Establish water supply to the intake and observe intake pressure',10],['Provide the correct pressure to the aerial for the required flow',10],['Open the correct discharge for the exposure line',10],['Establish the correct pressure on the backup/exposure line (within 10 PSI)',10],['Set the pressure relief valve correctly',10],['Dress the hosebed for more attack lines',10],['No significant kinks within 100 ft',10]],
+ n:['The evaluator sets the GPM, height and elevation angle for the aerial.','Bleed the air from the piston intake before opening it.'],
+ c:[BA,'Does not confirm with the aerial operator that pressure is sufficient','Backup/exposure line pressure off by 10 PSI or more','Does not finish inside the time limit',BL]},
+s14:{o:'Operating off tank water, supply the initial attack line. The 2nd-due engine forward lays a 5" supply line. Once supply is secured and the backup line is charged, the pump fails and cannot be fixed.',
+ t:'Steps 1–7 in 3 minutes. Take off 5 points for every 15 seconds over.',x:'The printed book gives two critical-fail times: 4:30 in the steps and 5:15 in the critical fails.',
+ s:[['Position the apparatus and engage the pump',10],['Set the wheel chock',10],['Open the correct discharge and pump the correct pressure off the tank (within 10 PSI)',10],['Connect to the piston intake valve',10],['Change over to the external water source, staying between 50 and 150 PSI',10],['Observe intake pressure',10],['Charge the backup line at the correct PDP',10],['Set the pressure relief valve correctly',10],['Refill the onboard tank',10],['No significant kinks within 100 ft of the apparatus','\u2014'],['Troubleshoot; when it cannot be corrected, take the right steps to overcome it',10]],
+ n:['Bleed the air from the supply line before opening the piston intake.','When the pump fails, the candidate makes the necessary notifications.','The candidate runs a supply line from this engine to the 2nd-due engine and takes this engine out of pump gear, so the 2nd-due can pump through it.'],
+ c:['Seat belt not worn',BA,'Wrong PDP on the attack or backup line','Water not flowing inside the time limit','Does not notify of the pump or truck problem','Does not provide water supply to the 2nd-due or another engine',BL]},
+sp1:{o:'Respond to an interior crew reporting LOSS OF PRESSURE on their hoseline.',t:'React within 30 seconds. Pass or fail, no points.',
+ s:[['React and begin fixing the hazard within 30 seconds'],['Tell the interior crew to check for kinks inside, and check the exterior lines for kinks'],['Tell the interior crew to back out'],['Notify Command'],['Shut down the appropriate handline'],['Backup line is stretched to the interior and placed in service'],['A second backup line is stretched and charged to the correct pressure']],
+ n:['Place an evaluator with the hoseline team to start the problem. The nozzle firefighter then reports losing pressure.','Command should order the backup line. If that order does not come, prompt the driver to have it advanced.'],
+ c:['Freezes for more than 30 seconds','Does not notify Command','Does not shut down the appropriate hoseline','Second backup line off by more than 10 PSI',BL]},
+sp2:{o:'Respond to an interior crew reporting LOSS OF WATER from a burst hoseline.',t:'React within 30 seconds. Pass or fail, no points.',
+ s:[['React and begin fixing the hazard within 30 seconds'],['Tell the interior crew to check for kinks'],['Tell the interior crew to back out'],['Notify Command'],['Shut down non-essential handlines'],['Backup line is stretched to the interior and placed in service'],['A second backup line is stretched and charged to the correct pressure']],
+ n:['Place an evaluator with the hoseline team to start the problem. The nozzle firefighter then reports losing water.','Command could order the backup line. If that order does not come, prompt the driver to have it advanced.'],
+ c:['Freezes for more than 30 seconds','Does not notify Command, or misses the radio report of the hazard','Does not shut down non-essential hoselines','Second backup line off by more than 10 PSI',BL]},
+sp3:{o:'Overcome losing the main water supply during firefighting, and re-establish a continuous supply.',t:'React within 30 seconds. Pass or fail, no points.',
+ s:[['React and begin fixing the hazard within 30 seconds'],['Pull the tank-to-pump valve to protect interior crews as they exit'],['Stop the flow of all non-essential lines'],['Notify Command'],['Sound evacuation tones for ALL personnel to exit the structure'],['Establish a continuous water supply']],
+ n:['Burst 5" section: the candidate can replace it and re-establish supply.','Hydrant failure: use another hydrant if one is available. If not, request a relay, a shuttle with dump tanks, or engines to nurse from.'],
+ c:['Freezes for more than 30 seconds','Does not pull the tank-to-pump valve','Does not stop all non-essential lines','Does not notify Command','Does not sound evacuation tones','Does not establish a secondary supply or restore the primary',BL]},
+sp4:{o:'Overcome the apparatus overheating while pumping at a structure fire.',t:'React within 30 seconds. Pass or fail, no points.',
+ s:[['React within 30 seconds'],['Check the temperature gauge in the cab'],['Notify Command'],['Stop the flow of all non-essential hose lines'],['Sound evacuation tones'],['Shut the apparatus down and let the 2nd-due engine pump through it (the 1st-due acts as an appliance)']],
+ c:['Freezes for more than 30 seconds','Does not check the temperature gauge in the cab','Does not notify Command','Does not stop all non-essential hose lines','Does not sound evacuation tones','Does not shut down and let the 2nd-due pump through',BL]}
+};
+// Driving course: [layout, standard]
+const COURSE={
+'5.1':['Headlights on. Restraints for all occupants. Cone resetters in vests, clear of the traveled area. 20–30 MPH maximum. No course work on an icy or snow-covered course.','Complete the pre-trip inspection first.'],
+'5.2':['10 ft wide (inside cone to inside cone) by 30 ft deep.','Back in and stop within 6 inches of the back of the alley.'],
+'5.3':['50 x 200 ft with 4 center cones 40 ft apart (34 ft if the wheelbase is under 170 in).','Back through the cones, then drive forward through. No cones touched.'],
+'5.4':['50 x 100 ft with boundary cones every 20–25 ft. The entrance is centered on the 50-ft side.','Turn 180° without leaving the boundary. This is not a three-point turn.'],
+'5.5':['Two alleys offset 48 ft, edge of cone to edge of cone.','Drive through both alleys without touching cones.'],
+'5.6':['About 100 ft long, narrowing from 9 ft 6 in at the entrance to 8 ft 2 in at the end.','Pass through at a steady speed without touching cones.'],
+'5.7':['Two cones 40–60 ft past the diminishing clearance, with marks at 6, 12 and 18 in.','Stop smoothly no more than 6 in from the cones.']};
+const JPASS={1:'13 of 18',2:'12 of 17',7:'6 of 8'};
+const li=L=>L.map(t=>`<li>${esc(t)}</li>`).join('');
+function scenHow(s){const h=HOW[s.id];if(!h)return'';
+  return `<details class="howto"><summary>How to run it</summary><div><p>${esc(h.o)}</p>
+  <p><b>Time:</b> ${esc(h.t)}</p>${h.x?`<p class="warn"><b>Check with the Training Division before scoring.</b> ${esc(h.x)}</p>`:''}
+  <h4>Steps${h.s[0].length>1?' and points':''}</h4><ol>${h.s.map(([t,p])=>`<li>${esc(t)}${p!=null?` <span class="pt">${esc(p)}</span>`:''}</li>`).join('')}</ol>
+  ${h.n?`<h4>Evaluator notes</h4><ul>${li(h.n)}</ul>`:''}<h4>Critical fails</h4><ul class="crit">${li(h.c)}</ul>
+  <p class="src">Printed task book p. ${s.page}. Answers and pump pressures are in the printed book and the posted SFR Pump Pressure Sheet.</p></div></details>`}
+const courseHow=id=>COURSE[id]?`<details class="howto in2"><summary>How to do this</summary><div><p><b>${id==='5.1'?'Rules':'Layout'}:</b> ${esc(COURSE[id][0])}</p><p><b>${id==='5.1'?'Before you start':'Standard'}:</b> ${esc(COURSE[id][1])}</p><p class="src">Printed task book p. 7; Handbook Module 14.</p></div></details>`:'';
 
 // ---------- item registry ----------
 function itemsFor(c){
@@ -502,15 +625,15 @@ function blocksHTML(c){return BLOCKS.map((b,bi)=>{const code=(bi===2&&c.shift===
   return `<details class="blk" ${bi===0?'open':''}><summary>${codeChip(code)}<div><small>Block ${bi+1} &middot; ${esc(b[2])}</small><h3>${esc(b[1])}</h3></div><span class="sp"></span><b data-bp="${bi}"></b></summary><div class="in">
    <p class="ref">Handbook: ${esc(b[3])}</p>
    <div class="days"><div><b>Day 1 — knowledge &amp; demonstration</b><ul>${b[4].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div><div><b>Day 2 — repetitions &amp; sign-offs</b><ul>${b[5].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>
-   ${b[6].map(g=>`<div class="grp">${esc(g[0])}</div>`+g[1].map(([id,l])=>{const i=/^\d/.test(id)?'c'+id:id;const lab=(/^\d/.test(id)?id+'  ':'')+l;return chk(c.id,i,lab)}).join('')).join('')}
+   ${b[6].map(g=>`<div class="grp">${esc(g[0])}</div>`+g[1].map(([id,l])=>{const i=/^\d/.test(id)?'c'+id:id;const lab=(/^\d/.test(id)?id+'  ':'')+l;return chk(c.id,i,lab)+courseHow(id)}).join('')).join('')}
    ${b[7].length?`<p class="tip"><b>Scenario drills:</b> ${b[7].map(s=>`${esc(SBY[s].no)} ${esc(SBY[s].title)}`).join('; ')} &mdash; score them on the Scenario drills tab.</p>`:''}
    ${b[8]?`<p class="tip"><b>JPR / milestone:</b> ${esc(b[8])}</p>`:''}</div></details>`}).join('')}
-function scenHTML(c){return `<p class="tip" style="margin:0 0 12px">Evaluator fills in the blanks (line size, length, tip, GPM) before the run. Any critical fail is a failed run. Repeat until clean and inside the time limits. Score sheets are in the printed book on the page shown.</p>
+function scenHTML(c){return `<p class="tip" style="margin:0 0 12px">Evaluator fills in the blanks (line size, length, tip, GPM) before the run. Any critical fail is a failed run. Repeat until clean and inside the time limits. Tap <b>How to run it</b> for the steps, time limits and critical fails. Score on the printed sheet, on the page shown.</p>
  <div class="scroll"><table class="stack"><thead><tr><th></th><th>Scenario</th><th>Block</th><th>Attempt 1 date</th><th>Score</th><th>Attempt 2 date</th><th>Score</th><th>Passed</th></tr></thead><tbody>
  ${SCEN.map(s=>`<tr><td>${codeChip(s.code)}</td><td><b>${esc(s.no)}</b> ${esc(s.title)}<br><small style="color:var(--mute)">Book p. ${s.page}</small></td><td>${s.blk}</td>
   <td><input type="date" aria-label="Attempt 1 date" data-i="${s.id}" data-f="a1d"></td><td><input type="number" min="0" max="100" aria-label="Attempt 1 score" data-i="${s.id}" data-f="a1s"></td>
   <td><input type="date" aria-label="Attempt 2 date" data-i="${s.id}" data-f="a2d"></td><td><input type="number" min="0" max="100" aria-label="Attempt 2 score" data-i="${s.id}" data-f="a2s"></td>
-  <td><input type="checkbox" aria-label="Passed cleanly" data-i="${s.id}" data-f="pass"></td></tr>`).join('')}</tbody></table></div>`}
+  <td><input type="checkbox" aria-label="Passed cleanly" data-i="${s.id}" data-f="pass"></td></tr><tr class="how"><td colspan="8" data-l="">${scenHow(s)}</td></tr>`).join('')}</tbody></table></div>`}
 function hydHTML(c){return `<p class="tip" style="margin:0 0 12px">Work these from memory, then the CO checks them against the posted SFR Pump Pressure Sheet. Answers are not shown here. Attempt 1 during Blocks 4–6; attempt 2 before the mock written exam.</p>
  <div class="scroll"><table class="stack"><thead><tr><th></th><th>#</th><th>Evolution</th><th>Your PDP (attempt 1)</th><th>Attempt 2</th><th>CO check</th></tr></thead><tbody>
  ${DRILLS.map((d,i)=>`<tr><td>${codeChip(drillCode(i))}</td><td class="n">${i+1}</td><td>${esc(d)}</td><td><input type="text" aria-label="Attempt 1 answer" data-i="dr${i+1}" data-f="ans"></td><td><input type="text" aria-label="Attempt 2 answer" data-i="dr${i+1}" data-f="ans2"></td><td><input type="checkbox" aria-label="CO checked correct" data-i="dr${i+1}" data-f="co"></td></tr>`).join('')}</tbody></table></div>`}
@@ -523,7 +646,7 @@ function trackHTML(c){return `<div class="tot" id="tot"></div>
  ${Array.from({length:12},(_,i)=>`<tr><td class="n">${i+1}</td><td><input type="date" aria-label="Evaluation ${i+1} date" data-i="sde${i+1}" data-f="date"></td><td><select class="f" aria-label="Response type" data-i="sde${i+1}" data-f="type"><option value=""></option><option>Emergency</option><option>Non-emergency</option></select></td><td><input type="text" aria-label="Evaluator" data-i="sde${i+1}" data-f="ev"></td><td><input type="checkbox" aria-label="Station 2 backing" data-i="sde${i+1}" data-f="st2"></td><td><input type="checkbox" aria-label="Station 4 backing" data-i="sde${i+1}" data-f="st4"></td></tr>`).join('')}</tbody></table></div>`}
 function jprHTML(c){return `<p class="tip" style="margin:0 0 12px">The CO proctors practice runs using the Module 15 skill sheets. The full run in Block 13 should be clean before the final.</p>
  <div class="scroll"><table class="stack"><thead><tr><th></th><th>JPR</th><th>Skill</th><th>Practice 1</th><th>Practice 2</th><th>Full run</th><th>CO</th></tr></thead><tbody>
- ${JPRS.map(([l,k],i)=>`<tr><td>${codeChip(k)}</td><td class="n">DO ${i+1}</td><td>${esc(l)}</td><td><input type="date" aria-label="Practice 1" data-i="jpr${i+1}" data-f="p1"></td><td><input type="date" aria-label="Practice 2" data-i="jpr${i+1}" data-f="p2"></td><td><input type="date" aria-label="Full run" data-i="jpr${i+1}" data-f="full"></td><td><input type="text" maxlength="4" placeholder="Init." aria-label="CO initials" data-i="jpr${i+1}" data-f="init"></td></tr>`).join('')}</tbody></table></div>`}
+ ${JPRS.map(([l,k],i)=>`<tr><td>${codeChip(k)}</td><td class="n">DO ${i+1}</td><td>${esc(l)}${JPASS[i+1]?`<br><small style="color:var(--mute)">To pass: ${JPASS[i+1]}, including all criticals</small>`:''}</td><td><input type="date" aria-label="Practice 1" data-i="jpr${i+1}" data-f="p1"></td><td><input type="date" aria-label="Practice 2" data-i="jpr${i+1}" data-f="p2"></td><td><input type="date" aria-label="Full run" data-i="jpr${i+1}" data-f="full"></td><td><input type="text" maxlength="4" placeholder="Init." aria-label="CO initials" data-i="jpr${i+1}" data-f="init"></td></tr>`).join('')}</tbody></table></div>`}
 function reviewHTML(c){return `<h2 class="s" style="margin-top:0">Before you start</h2>${START.map(([id,l,k])=>`<div style="display:flex;gap:8px;align-items:center">${codeChip(k)}<div style="flex:1">${chk(c.id,id,l)}</div></div>`).join('')}
  <h2 class="s">Development reviews</h2><p class="tip" style="margin:0 0 8px">The CO and preceptor complete each review at its milestone. Eligibility is not readiness: recommend on demonstrated performance, not time served.</p>
  ${CDP.map(([id,l,f,k])=>`<div style="display:flex;gap:8px;align-items:center">${codeChip(k)}<div style="flex:1">${chk(c.id,id,l+' — '+f)}</div></div>`).join('')}
